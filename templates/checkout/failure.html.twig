@@ -1,0 +1,30 @@
+{% extends 'base.html.twig' %}
+{% block title %}Paiement échoué — LMS{% endblock %}
+
+{% block body %}
+<div class="row justify-content-center">
+    <div class="col-lg-6 text-center py-5">
+        <div class="display-1 mb-3">❌</div>
+        <h1 class="h2 mb-2">Paiement refusé</h1>
+
+        {% if error %}
+            <div class="alert alert-danger d-inline-block mt-3 px-4">{{ error }}</div>
+        {% endif %}
+
+        <p class="text-muted mt-3 mb-4">
+            Votre carte a été refusée. Veuillez vérifier vos informations et réessayer.
+        </p>
+
+        <div class="d-flex gap-3 justify-content-center">
+            <a href="{{ path('checkout_show', {courseId: course.id}) }}"
+               class="btn btn-primary btn-lg">
+                Réessayer
+            </a>
+            <a href="{{ path('course_show', {slug: course.slug}) }}"
+               class="btn btn-outline-secondary btn-lg">
+                Retour au cours
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

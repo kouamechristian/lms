@@ -1,0 +1,72 @@
+security:
+    password_hashers:
+        App\Domain\User\Entity\User:
+            algorithm: bcrypt
+            cost: 13
+
+    providers:
+        app_user_provider:
+            entity:
+                class: App\Domain\User\Entity\User
+                property: email
+
+    firewalls:
+        dev:
+            pattern: ^/(_(profiler|wdt)|css|images|js)/
+            security: false
+
+        api_login:
+            pattern: ^/api/v1/auth/login
+            stateless: true
+            json_login:
+                check_path: /api/v1/auth/login
+                success_handler: lexik_jwt_authentication.handler.authentication_success
+                failure_handler: lexik_jwt_authentication.handler.authentication_failure
+
+        api:
+            pattern: ^/api
+            stateless: true
+            jwt: ~
+
+        main:
+            lazy: true
+            provider: app_user_provider
+            form_login:
+                login_path: app_login
+                check_path: app_login
+                enable_csrf: true
+                default_target_path: app_dashboard
+                username_parameter: _username
+                password_parameter: _password
+            logout:
+                path: app_logout
+                target: app_login
+                invalidate_session: true
+            remember_me:
+                secret: '%kernel.secret%'
+                lifetime: 604800
+                always_remember_me: false
+            login_throttling:
+                max_attempts: 5
+                interval: '15 minutes'
+
+    access_control:
+        # ── API ────────────────────────────────────────────────────────────────
+        - { path: ^/api/v1/auth, roles: PUBLIC_ACCESS }
+        - { path: ^/api/v1/admin, roles: ROLE_ADMIN }
+        - { path: ^/api/v1/teacher, roles: ROLE_TEACHER }
+        - { path: ^/api/v1, roles: ROLE_USER }
+
+        # ── Web : routes publiques ─────────────────────────────────────────────
+        - { path: ^/login$, roles: PUBLIC_ACCESS }
+        - { path: ^/register$, roles: PUBLIC_ACCESS }
+        - { path: ^/$, roles: PUBLIC_ACCESS }
+
+        # ── Web : routes protégées ─────────────────────────────────────────────
+        - { path: ^/admin, roles: ROLE_ADMIN }
+        - { path: ^/teacher, roles: ROLE_TEACHER }
+        - { path: ^/, roles: ROLE_USER }
+
+    role_hierarchy:
+        ROLE_TEACHER: [ROLE_USER, ROLE_STUDENT]
+        ROLE_ADMIN:   [ROLE_TEACHER, ROLE_STUDENT]

@@ -1,0 +1,90 @@
+{% extends 'base.html.twig' %}
+{% block title %}Mes inscriptions — LMS{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3">Mes inscriptions</h1>
+    <a href="{{ path('app_dashboard') }}" class="btn btn-outline-secondary btn-sm">← Tableau de bord</a>
+</div>
+
+{% if enrollments is empty %}
+    <div class="alert alert-info">
+        Vous n'êtes inscrit à aucun cours pour le moment.
+        <a href="{{ path('app_dashboard') }}" class="alert-link">Découvrir les cours</a>.
+    </div>
+{% else %}
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Cours</th>
+                    <th>Statut inscription</th>
+                    <th>Paiement</th>
+                    <th>Montant</th>
+                    <th>Date</th>
+                    <th>Progression</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for enrollment in enrollments %}
+                {% set payment = payments[enrollment.id] ?? null %}
+                <tr>
+                    <td>
+                        <strong>{{ enrollment.course.title }}</strong>
+                        {% if enrollment.course.isFree %}
+                            <span class="badge bg-info text-dark ms-1">Gratuit</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% set statusColors = {
+                            'active':    'success',
+                            'completed': 'primary',
+                            'cancelled': 'secondary',
+                            'expired':   'warning'
+                        } %}
+                        <span class="badge bg-{{ statusColors[enrollment.status.value] ?? 'secondary' }}">
+                            {{ enrollment.status.label() }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if payment %}
+                            {% set payColors = {
+                                'completed': 'success',
+                                'pending':   'warning text-dark',
+                                'failed':    'danger',
+                                'refunded':  'info',
+                                'cancelled': 'secondary'
+                            } %}
+                            <span class="badge bg-{{ payColors[payment.status.value] ?? 'secondary' }}">
+                                {{ payment.status.label() }}
+                            </span>
+                        {% else %}
+                            <span class="text-muted small">—</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {{ enrollment.pricePaid > 0 ? enrollment.pricePaid ~ ' €' : 'Gratuit' }}
+                    </td>
+                    <td class="text-muted small">{{ enrollment.enrolledAt|date('d/m/Y') }}</td>
+                    <td>
+                        <div class="progress" style="height:6px;min-width:80px;">
+                            <div class="progress-bar" style="width:{{ enrollment.progressPercent }}%"></div>
+                        </div>
+                        <span class="small text-muted">{{ enrollment.progressPercent }}%</span>
+                    </td>
+                    <td>
+                        <div class="d-flex gap-1">
+                            <a href="{{ path('student_learn', {courseId: enrollment.course.id}) }}"
+                               class="btn btn-sm btn-outline-primary">Continuer</a>
+                            <a href="{{ path('student_order_show', {enrollmentId: enrollment.id}) }}"
+                               class="btn btn-sm btn-outline-secondary">Détail</a>
+                        </div>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endif %}
+{% endblock %}

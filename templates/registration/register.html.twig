@@ -1,0 +1,74 @@
+{% extends 'base.html.twig' %}
+{% block title %}Créer un compte — LearnHub{% endblock %}
+
+{% block body_raw %}
+<div class="auth-page">
+    <div class="auth-card" style="max-width:460px;">
+
+        <div style="text-align:center;margin-bottom:1.75rem;">
+            <div style="width:52px;height:52px;border-radius:var(--r-lg);background:var(--c-brand-light);display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;">
+                <i data-lucide="user-plus" style="width:24px;height:24px;color:var(--c-brand);"></i>
+            </div>
+            <h1 style="font-size:1.5rem;font-weight:800;letter-spacing:-.035em;margin-bottom:.25rem;">Créer un compte gratuit</h1>
+            <p style="color:var(--c-text-2);font-size:.875rem;">Rejoignez des milliers d'apprenants sur LearnHub</p>
+        </div>
+
+        {% set inputStyle = "width:100%;padding:.625rem .875rem;border:1.5px solid var(--c-border);border-radius:var(--r);background:var(--c-bg);color:var(--c-text);font-family:var(--font);font-size:.9rem;outline:none;transition:border-color var(--t),box-shadow var(--t);" %}
+
+        {{ form_start(form, {'attr': {'novalidate': 'novalidate', 'style': 'display:flex;flex-direction:column;gap:1rem;'}}) }}
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;">
+            <div>
+                <label style="display:block;font-size:.8125rem;font-weight:600;margin-bottom:.4rem;color:var(--c-text);">Prénom</label>
+                {{ form_widget(form.firstName, {attr: {placeholder: 'Prénom', style: inputStyle, onfocus: "this.style.borderColor='var(--c-brand)';this.style.boxShadow='0 0 0 3px var(--c-brand-light)'", onblur: "this.style.borderColor='var(--c-border)';this.style.boxShadow='none'"}}) }}
+                <div style="color:#c0392b;font-size:.8rem;margin-top:.25rem;">{{ form_errors(form.firstName) }}</div>
+            </div>
+            <div>
+                <label style="display:block;font-size:.8125rem;font-weight:600;margin-bottom:.4rem;color:var(--c-text);">Nom</label>
+                {{ form_widget(form.lastName, {attr: {placeholder: 'Nom', style: inputStyle, onfocus: "this.style.borderColor='var(--c-brand)';this.style.boxShadow='0 0 0 3px var(--c-brand-light)'", onblur: "this.style.borderColor='var(--c-border)';this.style.boxShadow='none'"}}) }}
+                <div style="color:#c0392b;font-size:.8rem;margin-top:.25rem;">{{ form_errors(form.lastName) }}</div>
+            </div>
+        </div>
+
+        <div>
+            <label style="display:block;font-size:.8125rem;font-weight:600;margin-bottom:.4rem;color:var(--c-text);">Adresse e-mail</label>
+            {{ form_widget(form.email, {attr: {placeholder: 'vous@example.com', style: inputStyle, onfocus: "this.style.borderColor='var(--c-brand)';this.style.boxShadow='0 0 0 3px var(--c-brand-light)'", onblur: "this.style.borderColor='var(--c-border)';this.style.boxShadow='none'"}}) }}
+            <div style="color:#c0392b;font-size:.8rem;margin-top:.25rem;">{{ form_errors(form.email) }}</div>
+        </div>
+
+        <div>
+            <label style="display:block;font-size:.8125rem;font-weight:600;margin-bottom:.4rem;color:var(--c-text);">Mot de passe</label>
+            {{ form_widget(form.plainPassword.first, {attr: {placeholder: '••••••••', style: inputStyle, onfocus: "this.style.borderColor='var(--c-brand)';this.style.boxShadow='0 0 0 3px var(--c-brand-light)'", onblur: "this.style.borderColor='var(--c-border)';this.style.boxShadow='none'"}}) }}
+            <div style="font-size:.75rem;color:var(--c-text-3);margin-top:.3rem;">8 caractères min., avec majuscule, minuscule et chiffre.</div>
+            <div style="color:#c0392b;font-size:.8rem;margin-top:.25rem;">{{ form_errors(form.plainPassword.first) }}</div>
+        </div>
+
+        <div>
+            <label style="display:block;font-size:.8125rem;font-weight:600;margin-bottom:.4rem;color:var(--c-text);">Confirmer le mot de passe</label>
+            {{ form_widget(form.plainPassword.second, {attr: {placeholder: '••••••••', style: inputStyle, onfocus: "this.style.borderColor='var(--c-brand)';this.style.boxShadow='0 0 0 3px var(--c-brand-light)'", onblur: "this.style.borderColor='var(--c-border)';this.style.boxShadow='none'"}}) }}
+            <div style="color:#c0392b;font-size:.8rem;margin-top:.25rem;">{{ form_errors(form.plainPassword.second) }}{{ form_errors(form.plainPassword) }}</div>
+        </div>
+
+        <div style="display:flex;align-items:flex-start;gap:.5rem;">
+            {{ form_widget(form.agreeTerms, {'attr': {'style': 'width:16px;height:16px;accent-color:var(--c-brand);margin-top:2px;cursor:pointer;flex-shrink:0;'}}) }}
+            {{ form_label(form.agreeTerms, null, {'label_attr': {'style': 'font-size:.8125rem;color:var(--c-text-2);cursor:pointer;'}}) }}
+            <div style="color:#c0392b;font-size:.8rem;">{{ form_errors(form.agreeTerms) }}</div>
+        </div>
+
+        <button type="submit" class="btn-primary-lms lg w-100" style="justify-content:center;">
+            <i data-lucide="user-plus" style="width:17px;height:17px;"></i>
+            Créer mon compte
+        </button>
+
+        {{ form_end(form) }}
+
+        <div style="text-align:center;margin-top:.75rem;font-size:.8125rem;color:var(--c-text-2);">
+            Déjà inscrit ?
+            <a href="{{ path('app_login') }}" style="color:var(--c-brand);font-weight:600;text-decoration:none;">
+                Se connecter
+            </a>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

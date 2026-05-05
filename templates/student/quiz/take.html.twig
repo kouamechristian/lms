@@ -1,0 +1,196 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ quiz.title }} — En cours{% endblock %}
+
+{% block body_raw %}
+
+{# ── Progress bar (top, sticky) ───────────────────────────────────────────── #}
+<div class="quiz-progress-bar sticky-top bg-white border-bottom py-2 px-4 d-flex align-items-center gap-3"
+     style="z-index:100;">
+    <strong class="small">{{ quiz.title }}</strong>
+    <div class="progress flex-grow-1" style="height:6px;">
+        <div class="progress-bar bg-primary" id="quiz-progress" style="width:0%"></div>
+    </div>
+    <span class="small text-muted" id="quiz-counter">0 / {{ questions|length }}</span>
+
+    {% if quiz.timeLimitMinutes %}
+        <span class="badge bg-warning text-dark ms-2" id="quiz-timer"
+              data-seconds="{{ quiz.timeLimitMinutes * 60 }}">
+            {{ quiz.timeLimitMinutes }}:00
+        </span>
+    {% endif %}
+</div>
+
+{# ── Quiz form ────────────────────────────────────────────────────────────── #}
+<div class="row justify-content-center py-4">
+<div class="col-lg-8">
+
+<form method="post"
+      action="{{ path('student_quiz_submit', {courseId: courseId, quizId: quiz.id, attemptId: attempt.id}) }}"
+      id="quiz-form">
+
+    <input type="hidden" name="_token" value="{{ csrf_token('quiz_submit_' ~ attempt.id) }}">
+
+    {% for question in questions %}
+    <div class="card shadow-sm mb-4 quiz-question" id="q-{{ loop.index }}"
+         data-index="{{ loop.index }}">
+
+        {# Question header #}
+        <div class="card-header d-flex gap-2 align-items-center">
+            <span class="badge bg-primary rounded-pill">{{ loop.index }}</span>
+            <span class="small text-muted">{{ question.type.label() }}</span>
+            <span class="ms-auto badge bg-light text-dark border">{{ question.points }} pt(s)</span>
+        </div>
+
+        <div class="card-body">
+            {% if question.imageUrl %}
+                <img src="{{ question.imageUrl }}" class="img-fluid rounded mb-3" alt="">
+            {% endif %}
+
+            <p class="fw-semibold mb-3">{{ question.text }}</p>
+
+            {# ── Single choice / True-False ──────────────────────────────── #}
+            {% if question.type.value in ['single_choice', 'true_false'] %}
+                {% set answers = question.answers.toArray() %}
+                {% if quiz.shuffleAnswers %}
+                    {# Twig doesn't shuffle, but we handle it in JS if needed #}
+                {% endif %}
+                {% for answer in question.answers %}
+                <div class="form-check mb-2 p-3 border rounded quiz-answer-option"
+                     onclick="selectAnswer(this)">
+                    <input class="form-check-input" type="radio"
+                           name="answers[{{ question.id }}]"
+                           id="a-{{ answer.id }}"
+                           value="{{ answer.id }}"
+                           onchange="updateProgress()">
+                    <label class="form-check-label w-100 cursor-pointer" for="a-{{ answer.id }}">
+                        {{ answer.text }}
+                    </label>
+                </div>
+                {% endfor %}
+
+            {# ── Multiple choice ──────────────────────────────────────────── #}
+            {% elseif question.type.value == 'multiple_choice' %}
+                <p class="small text-muted mb-2">
+                    <em>Plusieurs réponses peuvent être correctes.</em>
+                </p>
+                {% for answer in question.answers %}
+                <div class="form-check mb-2 p-3 border rounded quiz-answer-option"
+                     onclick="toggleCheckbox(this)">
+                    <input class="form-check-input" type="checkbox"
+                           name="answers[{{ question.id }}][]"
+                           id="a-{{ answer.id }}"
+                           value="{{ answer.id }}"
+                           onchange="updateProgress()">
+                    <label class="form-check-label w-100 cursor-pointer" for="a-{{ answer.id }}">
+                        {{ answer.text }}
+                    </label>
+                </div>
+                {% endfor %}
+
+            {# ── Open text ────────────────────────────────────────────────── #}
+            {% elseif question.type.value == 'open_text' %}
+                <div class="alert alert-info small py-2 mb-2">
+                    Cette réponse sera corrigée manuellement par le formateur.
+                </div>
+                <textarea name="answers[{{ question.id }}]"
+                          class="form-control"
+                          rows="4"
+                          placeholder="Votre réponse..."
+                          onkeyup="updateProgress()"></textarea>
+            {% endif %}
+
+        </div>
+    </div>
+    {% endfor %}
+
+    {# Submit button #}
+    <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-2 mb-5">
+        <a href="{{ path('student_quiz_intro', {courseId: courseId, quizId: quiz.id}) }}"
+           class="btn btn-outline-secondary"
+           onclick="return confirm('Quitter sans soumettre ?')">
+            Annuler
+        </a>
+        <button type="submit" class="btn btn-success btn-lg px-5"
+                onclick="return confirm('Soumettre vos réponses ? Cette action est irréversible.')">
+            Soumettre le quiz
+        </button>
+    </div>
+
+</form>
+</div>
+</div>
+
+{% endblock body_raw %}
+
+{% block javascripts %}
+<script>
+const totalQuestions = {{ questions|length }};
+const answeredSet = new Set();
+
+function updateProgress() {
+    // Count answered questions
+    const answered = document.querySelectorAll(
+        '.quiz-question input[type=radio]:checked, ' +
+        '.quiz-question textarea:not(:placeholder-shown)'
+    ).length;
+
+    // For checkboxes: count questions with at least one checked
+    const cbQuestions = document.querySelectorAll('.quiz-question');
+    let cbAnswered = 0;
+    cbQuestions.forEach(q => {
+        const checked = q.querySelectorAll('input[type=checkbox]:checked').length;
+        const radio = q.querySelectorAll('input[type=radio]:checked').length;
+        const text = q.querySelector('textarea');
+        if (checked > 0 || radio > 0 || (text && text.value.trim() !== '')) {
+            cbAnswered++;
+        }
+    });
+
+    const pct = Math.round((cbAnswered / totalQuestions) * 100);
+    document.getElementById('quiz-progress').style.width = pct + '%';
+    document.getElementById('quiz-counter').textContent = cbAnswered + ' / ' + totalQuestions;
+}
+
+function selectAnswer(wrapper) {
+    const radio = wrapper.querySelector('input[type=radio]');
+    if (radio) {
+        radio.checked = true;
+        // Highlight selected
+        wrapper.closest('.card-body').querySelectorAll('.quiz-answer-option')
+            .forEach(el => el.classList.remove('border-primary', 'bg-primary-subtle'));
+        wrapper.classList.add('border-primary', 'bg-primary-subtle');
+        updateProgress();
+    }
+}
+
+function toggleCheckbox(wrapper) {
+    const cb = wrapper.querySelector('input[type=checkbox]');
+    if (cb) {
+        cb.checked = !cb.checked;
+        wrapper.classList.toggle('border-primary', cb.checked);
+        wrapper.classList.toggle('bg-primary-subtle', cb.checked);
+        updateProgress();
+    }
+}
+
+// Timer
+{% if quiz.timeLimitMinutes %}
+(function() {
+    let seconds = {{ quiz.timeLimitMinutes * 60 }};
+    const el = document.getElementById('quiz-timer');
+    const interval = setInterval(() => {
+        seconds--;
+        const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+        const s = (seconds % 60).toString().padStart(2, '0');
+        el.textContent = m + ':' + s;
+
+        if (seconds <= 60) el.classList.replace('bg-warning', 'bg-danger');
+        if (seconds <= 0) {
+            clearInterval(interval);
+            document.getElementById('quiz-form').submit();
+        }
+    }, 1000);
+})();
+{% endif %}
+</script>
+{% endblock %}

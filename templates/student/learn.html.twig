@@ -1,0 +1,85 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ course.title }} — LMS{% endblock %}
+
+{% block stylesheets %}
+<style>{% include 'student/_learn_styles.css.twig' %}</style>
+{% endblock %}
+
+{% block body_raw %}
+<div class="learn-layout d-flex" style="min-height:calc(100vh - 64px);">
+
+    {# ── Sidebar ─────────────────────────────────────────────────────────────── #}
+    <aside class="learn-sidebar-wrapper border-end bg-white" style="width:280px;min-width:280px;">
+        {% include 'student/_course_sidebar.html.twig' with {
+            course: course,
+            enrollment: enrollment,
+            completedLessonIds: completedLessonIds,
+            currentLesson: null
+        } %}
+    </aside>
+
+    {# ── Main content ────────────────────────────────────────────────────────── #}
+    <main class="flex-grow-1 p-4">
+
+        {# Welcome state: no lesson selected #}
+        <div class="d-flex flex-column align-items-center justify-content-center text-center"
+             style="min-height:60vh;">
+
+            {% if course.thumbnailUrl %}
+                <img src="{{ course.thumbnailUrl }}" class="rounded-3 mb-4 shadow"
+                     style="max-width:360px;width:100%;object-fit:cover;max-height:200px;" alt="">
+            {% endif %}
+
+            <h1 class="h3 fw-bold mb-2">{{ course.title }}</h1>
+
+            {% if course.shortDescription %}
+                <p class="text-muted mb-4" style="max-width:500px;">{{ course.shortDescription }}</p>
+            {% endif %}
+
+            <div class="d-flex gap-3 align-items-center mb-5">
+                <div class="text-center">
+                    <div class="fs-4 fw-bold text-primary">{{ enrollment.progressPercent }}%</div>
+                    <div class="small text-muted">terminé</div>
+                </div>
+                <div class="vr"></div>
+                <div class="text-center">
+                    <div class="fs-4 fw-bold">{{ completedLessonIds|length }}</div>
+                    <div class="small text-muted">leçon(s) faite(s)</div>
+                </div>
+                <div class="vr"></div>
+                <div class="text-center">
+                    <div class="fs-4 fw-bold">{{ course.totalLessonsCount }}</div>
+                    <div class="small text-muted">au total</div>
+                </div>
+            </div>
+
+            {# Find first uncompleted lesson #}
+            {% set firstLesson = null %}
+            {% for module in course.modules %}
+                {% for lesson in module.lessons %}
+                    {% if lesson.isPublished and firstLesson is null and lesson.id not in completedLessonIds %}
+                        {% set firstLesson = lesson %}
+                    {% endif %}
+                {% endfor %}
+            {% endfor %}
+
+            {% if firstLesson %}
+                <a href="{{ path('student_lesson_show', {courseId: course.id, lessonId: firstLesson.id}) }}"
+                   class="btn btn-primary btn-lg px-5">
+                    {% if enrollment.progressPercent == 0 %}
+                        Commencer le cours →
+                    {% else %}
+                        Continuer là où j'en étais →
+                    {% endif %}
+                </a>
+            {% else %}
+                <div class="alert alert-success d-inline-flex align-items-center gap-2 px-4 py-3">
+                    <span class="fs-4">🎉</span>
+                    <span>Félicitations — vous avez terminé toutes les leçons !</span>
+                </div>
+            {% endif %}
+
+        </div>
+    </main>
+</div>
+{% endblock body_raw %}

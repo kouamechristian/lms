@@ -1,0 +1,93 @@
+{% extends 'base.html.twig' %}
+{% block title %}Détail de l'inscription — LMS{% endblock %}
+
+{% block body %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+
+        <div class="d-flex align-items-center gap-3 mb-4">
+            <a href="{{ path('student_orders') }}" class="btn btn-outline-secondary btn-sm">← Mes inscriptions</a>
+            <h1 class="h4 mb-0">{{ enrollment.course.title }}</h1>
+        </div>
+
+        {# ── Enrollment summary ──────────────────────────────────────────────── #}
+        <div class="card mb-4">
+            <div class="card-header fw-semibold">Inscription</div>
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item d-flex justify-content-between">
+                    <span class="text-muted">Statut</span>
+                    <strong>{{ enrollment.status.label() }}</strong>
+                </li>
+                <li class="list-group-item d-flex justify-content-between">
+                    <span class="text-muted">Inscrit le</span>
+                    <span>{{ enrollment.enrolledAt|date('d/m/Y à H:i') }}</span>
+                </li>
+                {% if enrollment.expiresAt %}
+                <li class="list-group-item d-flex justify-content-between">
+                    <span class="text-muted">Expire le</span>
+                    <span>{{ enrollment.expiresAt|date('d/m/Y') }}</span>
+                </li>
+                {% endif %}
+                <li class="list-group-item d-flex justify-content-between">
+                    <span class="text-muted">Progression</span>
+                    <span>{{ enrollment.progressPercent }}%</span>
+                </li>
+                {% if enrollment.completedAt %}
+                <li class="list-group-item d-flex justify-content-between">
+                    <span class="text-muted">Terminé le</span>
+                    <span>{{ enrollment.completedAt|date('d/m/Y') }}</span>
+                </li>
+                {% endif %}
+            </ul>
+        </div>
+
+        {# ── Payment details ──────────────────────────────────────────────────── #}
+        {% if payment %}
+        <div class="card mb-4">
+            <div class="card-header fw-semibold">Paiement</div>
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item d-flex justify-content-between">
+                    <span class="text-muted">Statut</span>
+                    <strong>{{ payment.status.label() }}</strong>
+                </li>
+                <li class="list-group-item d-flex justify-content-between">
+                    <span class="text-muted">Montant</span>
+                    <span>{{ payment.amount > 0 ? payment.amount ~ ' ' ~ payment.currency : 'Gratuit' }}</span>
+                </li>
+                <li class="list-group-item d-flex justify-content-between">
+                    <span class="text-muted">Méthode</span>
+                    <span>{{ payment.method.label() }}</span>
+                </li>
+                {% if payment.paidAt %}
+                <li class="list-group-item d-flex justify-content-between">
+                    <span class="text-muted">Payé le</span>
+                    <span>{{ payment.paidAt|date('d/m/Y à H:i') }}</span>
+                </li>
+                {% endif %}
+                {% if payment.transactionId %}
+                <li class="list-group-item d-flex justify-content-between">
+                    <span class="text-muted">Référence</span>
+                    <code class="small">{{ payment.transactionId }}</code>
+                </li>
+                {% endif %}
+                {% if payment.refundedAt %}
+                <li class="list-group-item d-flex justify-content-between text-warning">
+                    <span>Remboursé le</span>
+                    <span>{{ payment.refundedAt|date('d/m/Y') }}</span>
+                </li>
+                {% endif %}
+            </ul>
+        </div>
+        {% endif %}
+
+        {# ── Actions ─────────────────────────────────────────────────────────── #}
+        {% if enrollment.status.value == 'active' %}
+        <div class="d-flex gap-2">
+            <a href="{{ path('student_learn', {courseId: enrollment.course.id}) }}"
+               class="btn btn-primary">Continuer le cours</a>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+{% endblock %}

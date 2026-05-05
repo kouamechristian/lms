@@ -1,0 +1,194 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ lesson.title }} — {{ course.title }}{% endblock %}
+
+{% block stylesheets %}
+<style>{% include 'student/_learn_styles.css.twig' %}</style>
+{% endblock %}
+
+{% block body_raw %}
+<div class="learn-layout d-flex" style="min-height:calc(100vh - 64px);">
+
+    {# ── Sidebar ─────────────────────────────────────────────────────────────── #}
+    <aside class="learn-sidebar-wrapper border-end bg-white" style="width:280px;min-width:280px;">
+        {% include 'student/_course_sidebar.html.twig' with {
+            course: course,
+            enrollment: enrollment,
+            completedLessonIds: completedLessonIds,
+            currentLesson: lesson
+        } %}
+    </aside>
+
+    {# ── Lesson content ──────────────────────────────────────────────────────── #}
+    <main class="flex-grow-1 d-flex flex-column">
+
+        {# Top bar #}
+        <div class="lesson-topbar border-bottom px-4 py-2 d-flex align-items-center justify-content-between bg-white">
+            <div class="d-flex align-items-center gap-3">
+                <span class="badge bg-secondary">{{ lesson.type|capitalize }}</span>
+                <h1 class="h6 mb-0 fw-semibold">{{ lesson.title }}</h1>
+                {% if lesson.durationMinutes > 0 %}
+                    <span class="text-muted small">{{ lesson.durationMinutes }} min</span>
+                {% endif %}
+            </div>
+
+            {# Completion status #}
+            <div>
+                {% if isCompleted %}
+                    <span class="badge bg-success fs-6 px-3 py-2">✓ Terminé</span>
+                {% endif %}
+            </div>
+        </div>
+
+        {# Main area #}
+        <div class="flex-grow-1 overflow-auto px-4 py-4" style="max-width:900px;width:100%;">
+
+            {# ─── VIDEO ──────────────────────────────────────────────────────── #}
+            {% if lesson.type == 'video' %}
+
+                {% if lesson.videoProvider == 'youtube' and lesson.videoExternalId %}
+                    <div class="ratio ratio-16x9 mb-4 rounded-3 overflow-hidden shadow">
+                        <iframe src="https://www.youtube.com/embed/{{ lesson.videoExternalId }}?rel=0&modestbranding=1"
+                                allowfullscreen allow="accelerometer; autoplay; clipboard-write;
+                                encrypted-media; gyroscope; picture-in-picture"></iframe>
+                    </div>
+
+                {% elseif lesson.videoProvider == 'vimeo' and lesson.videoExternalId %}
+                    <div class="ratio ratio-16x9 mb-4 rounded-3 overflow-hidden shadow">
+                        <iframe src="https://player.vimeo.com/video/{{ lesson.videoExternalId }}?color=6366f1"
+                                allowfullscreen allow="autoplay; fullscreen; picture-in-picture"></iframe>
+                    </div>
+
+                {% elseif lesson.videoUrl %}
+                    <video controls class="w-100 rounded-3 mb-4 shadow"
+                           style="max-height:500px;background:#000;">
+                        <source src="{{ lesson.videoUrl }}">
+                        Votre navigateur ne supporte pas la lecture vidéo.
+                    </video>
+
+                {% else %}
+                    <div class="alert alert-warning mb-4">
+                        La vidéo de cette leçon n'est pas encore disponible.
+                    </div>
+                {% endif %}
+
+            {# ─── TEXT / ASSIGNMENT ──────────────────────────────────────────── #}
+            {% elseif lesson.type == 'text' or lesson.type == 'assignment' %}
+                {# intentionally empty — content rendered below #}
+
+            {% endif %}
+
+            {# ─── Text content (all types can have supplemental text) ─────────── #}
+            {% if lesson.content %}
+                <div class="lesson-content prose mb-5">
+                    {{ lesson.content|nl2br }}
+                </div>
+            {% endif %}
+
+            {# ─── QUIZ block ──────────────────────────────────────────────────── #}
+            {% if lesson.type == 'quiz' %}
+                {% set quizEntity = lesson.quiz %}
+                {% if quizEntity %}
+                <div class="card border-primary shadow-sm mb-5">
+                    <div class="card-header bg-primary bg-opacity-10 d-flex align-items-center gap-2">
+                        <span class="fs-5">📝</span>
+                        <strong>{{ quizEntity.title }}</strong>
+                    </div>
+                    <div class="card-body">
+                        {% if quizEntity.description %}
+                            <p class="text-muted mb-3">{{ quizEntity.description }}</p>
+                        {% endif %}
+                        <div class="d-flex gap-4 mb-4 text-center">
+                            <div>
+                                <div class="fw-bold fs-5">{{ quizEntity.questions|length }}</div>
+                                <div class="small text-muted">questions</div>
+                            </div>
+                            <div>
+                                <div class="fw-bold fs-5">{{ quizEntity.passingScore }}%</div>
+                                <div class="small text-muted">requis</div>
+                            </div>
+                            {% if quizEntity.timeLimitMinutes %}
+                            <div>
+                                <div class="fw-bold fs-5">{{ quizEntity.timeLimitMinutes }} min</div>
+                                <div class="small text-muted">limite</div>
+                            </div>
+                            {% endif %}
+                        </div>
+                        <a href="{{ path('student_quiz_intro', {courseId: course.id, quizId: quizEntity.id}) }}"
+                           class="btn btn-primary btn-lg w-100">
+                            Accéder au quiz →
+                        </a>
+                    </div>
+                </div>
+                {% else %}
+                    <div class="alert alert-warning mb-5">
+                        Le quiz de cette leçon n'est pas encore disponible.
+                    </div>
+                {% endif %}
+            {% endif %}
+
+            {# ─── Attachments ────────────────────────────────────────────────── #}
+            {% if lesson.attachments is not empty %}
+                <div class="card mb-5">
+                    <div class="card-header small fw-semibold text-muted text-uppercase">
+                        Ressources à télécharger
+                    </div>
+                    <ul class="list-group list-group-flush">
+                        {% for attachment in lesson.attachments %}
+                            <li class="list-group-item d-flex align-items-center gap-3 py-2">
+                                <span class="text-danger fs-5">📎</span>
+                                <a href="{{ attachment.url }}" target="_blank" rel="noopener"
+                                   class="text-decoration-none fw-semibold">{{ attachment.name }}</a>
+                                <span class="badge bg-light text-dark ms-auto">{{ attachment.mimeType }}</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+
+            {# ─── Mark as complete / navigation ──────────────────────────────── #}
+            <div class="lesson-footer border-top pt-4 d-flex align-items-center justify-content-between flex-wrap gap-3">
+
+                {# Prev #}
+                {% if prevLesson %}
+                    <a href="{{ path('student_lesson_show', {courseId: course.id, lessonId: prevLesson.id}) }}"
+                       class="btn btn-outline-secondary">
+                        ← {{ prevLesson.title|slice(0, 35) }}{% if prevLesson.title|length > 35 %}…{% endif %}
+                    </a>
+                {% else %}
+                    <a href="{{ path('student_learn', {courseId: course.id}) }}"
+                       class="btn btn-outline-secondary">← Accueil du cours</a>
+                {% endif %}
+
+                {# Mark complete #}
+                {% if not isCompleted %}
+                    <form method="post"
+                          action="{{ path('student_lesson_complete', {courseId: course.id, lessonId: lesson.id}) }}">
+                        <input type="hidden" name="_token"
+                               value="{{ csrf_token('lesson_complete_' ~ lesson.id) }}">
+                        <button class="btn btn-success px-4">
+                            ✓ Marquer comme terminé{% if nextLesson %} et continuer{% endif %}
+                        </button>
+                    </form>
+                {% elseif nextLesson %}
+                    <a href="{{ path('student_lesson_show', {courseId: course.id, lessonId: nextLesson.id}) }}"
+                       class="btn btn-primary px-4">
+                        Leçon suivante →
+                    </a>
+                {% else %}
+                    <a href="{{ path('student_learn', {courseId: course.id}) }}"
+                       class="btn btn-success px-4">🎉 Cours terminé !</a>
+                {% endif %}
+
+                {# Next (only if already completed, so no duplicate "next" button) #}
+                {% if isCompleted and nextLesson %}
+                    {# next button is already the primary action above #}
+                {% elseif not isCompleted and nextLesson %}
+                    {# future: show a grayed next without completing #}
+                {% endif %}
+
+            </div>
+
+        </div>
+    </main>
+</div>
+{% endblock body_raw %}

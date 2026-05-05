@@ -1,0 +1,62 @@
+parameters:
+    app.url: '%env(default::APP_URL)%'
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/Domain/*/Entity/'
+            - '../src/Domain/*/ValueObject/'
+            - '../src/Domain/*/Event/'
+            - '../src/Domain/*/Exception/'
+            - '../src/Domain/Shared/'
+            - '../src/Kernel.php'
+
+    # ─── User ───────────────────────────────────────────────────────────────────
+    App\Domain\User\Repository\UserRepositoryInterface:
+        class: App\Infrastructure\Persistence\Doctrine\Repository\DoctrineUserRepository
+
+    # ─── Course ─────────────────────────────────────────────────────────────────
+    App\Domain\Course\Repository\CourseRepositoryInterface:
+        class: App\Infrastructure\Persistence\Doctrine\Repository\DoctrineCourseRepository
+
+    App\Domain\Course\Repository\CategoryRepositoryInterface:
+        class: App\Infrastructure\Persistence\Doctrine\Repository\DoctrineCategoryRepository
+
+    App\Domain\Course\Repository\ModuleRepositoryInterface:
+        class: App\Infrastructure\Persistence\Doctrine\Repository\DoctrineModuleRepository
+
+    App\Domain\Course\Repository\LessonRepositoryInterface:
+        class: App\Infrastructure\Persistence\Doctrine\Repository\DoctrineLessonRepository
+
+    # ─── Enrollment ─────────────────────────────────────────────────────────────
+    App\Domain\Enrollment\Repository\EnrollmentRepositoryInterface:
+        class: App\Infrastructure\Persistence\Doctrine\Repository\DoctrineEnrollmentRepository
+
+    # ─── Progress ────────────────────────────────────────────────────────────────
+    App\Domain\Progress\Repository\LessonProgressRepositoryInterface:
+        class: App\Infrastructure\Persistence\Doctrine\Repository\DoctrineLessonProgressRepository
+
+    # ─── Quiz ────────────────────────────────────────────────────────────────────
+    App\Domain\Quiz\Repository\QuizRepositoryInterface:
+        class: App\Infrastructure\Persistence\Doctrine\Repository\DoctrineQuizRepository
+
+    App\Domain\Quiz\Repository\QuizAttemptRepositoryInterface:
+        class: App\Infrastructure\Persistence\Doctrine\Repository\DoctrineQuizAttemptRepository
+
+    # ─── Payment ─────────────────────────────────────────────────────────────────
+    App\Domain\Payment\Repository\PaymentRepositoryInterface:
+        class: App\Infrastructure\Persistence\Doctrine\Repository\DoctrinePaymentRepository
+
+    # ─── Payment ─────────────────────────────────────────────────────────────────
+    App\Application\Payment\Gateway\PaymentGatewayInterface:
+        class: App\Application\Payment\Gateway\SimulatedPaymentGateway
+
+    # ─── Event subscribers ────────────────────────────────────────────────────────
+    App\Infrastructure\EventSubscriber\UserRegisteredSubscriber:
+        arguments:
+            $appUrl: '%env(default::APP_URL)%'

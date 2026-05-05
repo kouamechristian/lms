@@ -1,0 +1,303 @@
+{% extends 'base.html.twig' %}
+{% block title %}LearnHub — Apprenez. Progressez. Réussissez.{% endblock %}
+
+{% block body_raw %}
+
+{# ══ HERO ═══════════════════════════════════════════════════════════════════ #}
+<section class="hero">
+    <div class="container">
+        <div class="row align-items-center g-5">
+
+            {# Left column #}
+            <div class="col-lg-6">
+                <div class="hero-eyebrow">
+                    <i data-lucide="zap"></i>
+                    Plateforme de formation en ligne
+                </div>
+
+                <h1 class="hero-headline">
+                    Développez vos<br>
+                    compétences avec<br>
+                    <span class="highlight">les meilleurs experts</span>
+                </h1>
+
+                <p class="hero-desc">
+                    Accédez à des centaines de formations créées par des professionnels.
+                    Apprenez à votre rythme, obtenez des certificats reconnus et
+                    boostez votre carrière dès aujourd'hui.
+                </p>
+
+                <div class="hero-cta">
+                    <a href="{{ path('course_catalog') }}" class="btn-primary-lms lg">
+                        <i data-lucide="book-open"></i>
+                        Explorer les cours
+                    </a>
+                    {% if not app.user %}
+                        <a href="{{ path('app_register') }}" class="btn-secondary-lms lg">
+                            Commencer gratuitement
+                        </a>
+                    {% else %}
+                        <a href="{{ path('student_dashboard') }}" class="btn-secondary-lms lg">
+                            <i data-lucide="layout-dashboard"></i>
+                            Mon espace
+                        </a>
+                    {% endif %}
+                </div>
+
+                <div class="hero-social-proof">
+                    <div class="hero-avatars">
+                        <div class="av">AB</div>
+                        <div class="av" style="background:linear-gradient(135deg,#10b981,#059669)">CL</div>
+                        <div class="av" style="background:linear-gradient(135deg,#f59e0b,#d97706)">MR</div>
+                        <div class="av" style="background:linear-gradient(135deg,#8b5cf6,#7c3aed)">PD</div>
+                    </div>
+                    <div class="hero-social-text">
+                        <strong>+12 000 apprenants</strong> nous font déjà confiance
+                    </div>
+                </div>
+            </div>
+
+            {# Right column — mockup card #}
+            <div class="col-lg-6 d-none d-lg-block">
+                <div style="position:relative;padding:2.5rem 1rem 2.5rem 2rem;">
+                    <div class="hero-card">
+                        <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:1rem;">
+                            <div style="width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,var(--c-brand),var(--c-brand-dark));display:flex;align-items:center;justify-content:center;">
+                                <i data-lucide="code-2" style="width:20px;height:20px;color:#fff;"></i>
+                            </div>
+                            <div>
+                                <div style="font-weight:700;font-size:.9rem;color:var(--c-text);">Développement Web Fullstack</div>
+                                <div style="font-size:.75rem;color:var(--c-text-3);">Module 4 sur 12 · En cours</div>
+                            </div>
+                        </div>
+                        <div class="hero-card-progress">
+                            <div class="hero-card-progress-fill" style="width:34%;"></div>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;font-size:.75rem;color:var(--c-text-3);margin-top:.35rem;">
+                            <span>34% complété</span><span>8h restantes</span>
+                        </div>
+                        <div style="margin-top:1rem;display:flex;gap:.5rem;">
+                            <div style="flex:1;background:var(--c-bg-2);border-radius:8px;padding:.625rem;text-align:center;">
+                                <div style="font-size:1.1rem;font-weight:800;color:var(--c-brand);">24</div>
+                                <div style="font-size:.65rem;color:var(--c-text-3);margin-top:.1rem;">Leçons</div>
+                            </div>
+                            <div style="flex:1;background:var(--c-bg-2);border-radius:8px;padding:.625rem;text-align:center;">
+                                <div style="font-size:1.1rem;font-weight:800;color:var(--c-success);">89%</div>
+                                <div style="font-size:.65rem;color:var(--c-text-3);margin-top:.1rem;">Quiz</div>
+                            </div>
+                            <div style="flex:1;background:var(--c-bg-2);border-radius:8px;padding:.625rem;text-align:center;">
+                                <div style="font-size:1.1rem;font-weight:800;color:var(--c-accent);">★ 4.8</div>
+                                <div style="font-size:.65rem;color:var(--c-text-3);margin-top:.1rem;">Note</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="hero-stat-pill" style="top:6px;left:-10px;">
+                        <div class="pill-icon" style="background:#d1fae5;">🏆</div>
+                        <div>
+                            <div style="font-size:.65rem;color:var(--c-text-3);">Certifications</div>
+                            <div style="font-weight:800;font-size:.9rem;color:var(--c-success);">+500</div>
+                        </div>
+                    </div>
+                    <div class="hero-stat-pill" style="bottom:6px;right:-10px;">
+                        <div class="pill-icon" style="background:var(--c-brand-light);">📈</div>
+                        <div>
+                            <div style="font-size:.65rem;color:var(--c-text-3);">Taux de succès</div>
+                            <div style="font-weight:800;font-size:.9rem;color:var(--c-brand);">94%</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{# ══ STATS BAR ════════════════════════════════════════════════════════════ #}
+<div class="stats-bar">
+    <div class="container">
+        <div class="row g-0">
+            <div class="col-6 col-md-3">
+                <div class="stats-bar-item">
+                    <div class="stats-bar-value">{{ courses|length }}+</div>
+                    <div class="stats-bar-label">Formations disponibles</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stats-bar-item" style="border-left:1px solid var(--c-border);">
+                    <div class="stats-bar-value">12 k+</div>
+                    <div class="stats-bar-label">Apprenants actifs</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stats-bar-item" style="border-left:1px solid var(--c-border);">
+                    <div class="stats-bar-value">4.8/5</div>
+                    <div class="stats-bar-label">Note moyenne</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stats-bar-item" style="border-left:1px solid var(--c-border);">
+                    <div class="stats-bar-value">94%</div>
+                    <div class="stats-bar-label">Satisfaction</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{# ══ FEATURED COURSES ══════════════════════════════════════════════════════ #}
+<section class="section">
+    <div class="container">
+        <div class="section-header-row">
+            <div>
+                <div class="eyebrow">Catalogue</div>
+                <h2 class="display-md mb-0">Nos formations populaires</h2>
+            </div>
+            <a href="{{ path('course_catalog') }}" class="btn-secondary-lms d-none d-md-inline-flex">
+                Tout voir
+                <i data-lucide="arrow-right" style="width:15px;height:15px;"></i>
+            </a>
+        </div>
+
+        {% if courses is empty %}
+            <div class="card-flat p-5 text-center">
+                <i data-lucide="book-x" style="width:48px;height:48px;color:var(--c-text-3);display:block;margin:0 auto 1rem;"></i>
+                <p style="color:var(--c-text-2);">Aucune formation disponible pour le moment.</p>
+            </div>
+        {% else %}
+            <div class="row g-4">
+                {% for course in courses|slice(0, 8) %}
+                    <div class="col-sm-6 col-lg-3">
+                        {{ include('components/_course_card.html.twig', {course: course}) }}
+                    </div>
+                {% endfor %}
+            </div>
+            <div class="text-center mt-4 d-md-none">
+                <a href="{{ path('course_catalog') }}" class="btn-primary-lms">Voir tout le catalogue</a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+{# ══ HOW IT WORKS ══════════════════════════════════════════════════════════ #}
+<section class="section section-alt">
+    <div class="container">
+        <div class="text-center section-header">
+            <div class="eyebrow">Comment ça marche</div>
+            <h2 class="display-md">Apprendre n'a jamais été aussi simple</h2>
+            <p class="lead-md mx-auto" style="max-width:520px;">
+                Trois étapes suffisent pour démarrer votre parcours de formation.
+            </p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="step-card card-flat">
+                    <div class="step-icon" style="background:var(--c-brand-light);" data-step="1">
+                        <i data-lucide="search" style="width:28px;height:28px;color:var(--c-brand);"></i>
+                    </div>
+                    <div class="step-title">Choisissez votre formation</div>
+                    <p class="step-desc">Parcourez notre catalogue et trouvez la formation qui correspond à vos objectifs.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="step-card card-flat">
+                    <div class="step-icon" style="background:#d1fae5;" data-step="2">
+                        <i data-lucide="play-circle" style="width:28px;height:28px;color:var(--c-success);"></i>
+                    </div>
+                    <div class="step-title">Apprenez à votre rythme</div>
+                    <p class="step-desc">Accédez aux vidéos, quiz et exercices depuis n'importe quel appareil, quand vous voulez.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="step-card card-flat">
+                    <div class="step-icon" style="background:#fef3c7;" data-step="3">
+                        <i data-lucide="award" style="width:28px;height:28px;color:var(--c-accent);"></i>
+                    </div>
+                    <div class="step-title">Obtenez votre certificat</div>
+                    <p class="step-desc">Validez vos compétences avec un certificat reconnu et valorisez votre profil professionnel.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{# ══ CTA BANNER ════════════════════════════════════════════════════════════ #}
+{% if not app.user %}
+<section class="section">
+    <div class="container">
+        <div style="background:linear-gradient(135deg,var(--c-brand) 0%,var(--c-brand-dark) 100%);border-radius:var(--r-2xl);padding:clamp(2rem,5vw,4rem) 2rem;text-align:center;position:relative;overflow:hidden;">
+            <div style="position:absolute;top:-80px;right:-80px;width:320px;height:320px;border-radius:50%;background:rgba(255,255,255,.06);pointer-events:none;"></div>
+            <div style="position:absolute;bottom:-60px;left:-60px;width:240px;height:240px;border-radius:50%;background:rgba(255,255,255,.04);pointer-events:none;"></div>
+            <div style="position:relative;">
+                <h2 style="color:#fff;font-size:clamp(1.5rem,3vw,2.25rem);font-weight:800;letter-spacing:-.04em;margin-bottom:.75rem;">
+                    Prêt à commencer votre aventure ?
+                </h2>
+                <p style="color:rgba(255,255,255,.8);font-size:1.0625rem;margin-bottom:2rem;max-width:480px;margin-left:auto;margin-right:auto;line-height:1.6;">
+                    Rejoignez plus de 12 000 apprenants et accédez à des centaines de formations professionnelles.
+                </p>
+                <div style="display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap;">
+                    <a href="{{ path('app_register') }}"
+                       style="display:inline-flex;align-items:center;gap:.5rem;padding:.8125rem 1.75rem;background:#fff;color:var(--c-brand);border-radius:var(--r-md);font-weight:700;font-size:1rem;text-decoration:none;transition:transform var(--t),box-shadow var(--t);"
+                       onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 8px 24px rgba(0,0,0,.2)'"
+                       onmouseout="this.style.transform='none';this.style.boxShadow='none'">
+                        <i data-lucide="user-plus" style="width:18px;height:18px;"></i>
+                        Créer un compte gratuit
+                    </a>
+                    <a href="{{ path('course_catalog') }}"
+                       style="display:inline-flex;align-items:center;gap:.5rem;padding:.8125rem 1.75rem;background:rgba(255,255,255,.15);color:#fff;border:1.5px solid rgba(255,255,255,.3);border-radius:var(--r-md);font-weight:600;font-size:1rem;text-decoration:none;transition:background var(--t);"
+                       onmouseover="this.style.background='rgba(255,255,255,.25)'"
+                       onmouseout="this.style.background='rgba(255,255,255,.15)'">
+                        <i data-lucide="eye" style="width:18px;height:18px;"></i>
+                        Voir les formations
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{# ══ FOOTER (overrides base footer for full-width body_raw pages) ══════════ #}
+<footer class="site-footer">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="footer-brand">
+                    <i data-lucide="graduation-cap" style="width:18px;height:18px;vertical-align:middle;margin-right:.35rem;"></i>
+                    Learn<span class="dot">Hub</span>
+                </div>
+                <p class="footer-desc">La plateforme de formation en ligne qui propulse votre carrière.</p>
+            </div>
+            <div class="col-6 col-lg-2 offset-lg-2">
+                <div class="footer-col-title">Plateforme</div>
+                <ul class="footer-links">
+                    <li><a href="{{ path('app_home') }}">Accueil</a></li>
+                    <li><a href="{{ path('course_catalog') }}">Catalogue</a></li>
+                    {% if app.user %}<li><a href="{{ path('student_dashboard') }}">Mes formations</a></li>{% endif %}
+                </ul>
+            </div>
+            <div class="col-6 col-lg-2">
+                <div class="footer-col-title">Compte</div>
+                <ul class="footer-links">
+                    {% if app.user %}
+                        <li><a href="{{ path('app_profile') }}">Mon profil</a></li>
+                        <li><a href="{{ path('student_orders') }}">Commandes</a></li>
+                        <li><a href="{{ path('app_logout') }}">Déconnexion</a></li>
+                    {% else %}
+                        <li><a href="{{ path('app_login') }}">Connexion</a></li>
+                        <li><a href="{{ path('app_register') }}">Inscription</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>© {{ "now"|date("Y") }} LearnHub. Tous droits réservés.</span>
+            <div class="footer-bottom-links">
+                <a href="#">Mentions légales</a>
+                <a href="#">Confidentialité</a>
+            </div>
+        </div>
+    </div>
+</footer>
+
+{% endblock %}

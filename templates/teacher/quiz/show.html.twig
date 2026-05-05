@@ -1,0 +1,187 @@
+{% extends 'base.html.twig' %}
+{% block title %}Quiz : {{ quiz.title }}{% endblock %}
+
+{% block body %}
+
+{# ── Header ──────────────────────────────────────────────────────────────── #}
+<div class="d-flex flex-wrap gap-2 align-items-center justify-content-between mb-4">
+    <div class="d-flex align-items-center gap-3">
+        <a href="{{ path('teacher_courses_show', {id: quiz.lesson.module.course.id}) }}"
+           class="btn btn-outline-secondary btn-sm">← Cours</a>
+        <div>
+            <h1 class="h4 mb-0">{{ quiz.title }}</h1>
+            <span class="text-muted small">Leçon : {{ quiz.lesson.title }}</span>
+        </div>
+    </div>
+    <a href="{{ path('teacher_quiz_edit', {quizId: quiz.id}) }}"
+       class="btn btn-outline-primary btn-sm">Modifier les paramètres</a>
+</div>
+
+<div class="row g-4">
+<div class="col-lg-8">
+
+    {# ── Question list ─────────────────────────────────────────────────────── #}
+    <div class="card shadow-sm mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <strong>Questions ({{ quiz.questions|length }})</strong>
+            <span class="badge bg-secondary">{{ quiz.totalPoints }} pt(s) au total</span>
+        </div>
+
+        {% if quiz.questions is empty %}
+            <div class="card-body text-muted text-center py-4">
+                Aucune question — ajoutez-en une ci-dessous.
+            </div>
+        {% else %}
+            <ul class="list-group list-group-flush">
+            {% for question in quiz.questions %}
+            <li class="list-group-item py-3">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div class="flex-grow-1">
+                        <div class="d-flex gap-2 mb-1">
+                            <span class="badge bg-light text-dark border">Q{{ loop.index }}</span>
+                            <span class="badge bg-secondary small">{{ question.type.label() }}</span>
+                            <span class="badge bg-info text-dark small">{{ question.points }} pt(s)</span>
+                        </div>
+                        <p class="mb-2 fw-semibold">{{ question.text }}</p>
+
+                        {# Answers #}
+                        {% if question.answers is not empty %}
+                        <ul class="list-unstyled mb-0 ms-2">
+                            {% for answer in question.answers %}
+                            <li class="d-flex align-items-center gap-2 small mb-1">
+                                {% if answer.isCorrect %}
+                                    <span class="text-success fw-bold">✓</span>
+                                {% else %}
+                                    <span class="text-muted">○</span>
+                                {% endif %}
+                                <span class="{{ answer.isCorrect ? 'text-success fw-semibold' : 'text-muted' }}">
+                                    {{ answer.text }}
+                                </span>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                        {% else %}
+                            <span class="text-warning small">⚠ Aucune réponse définie</span>
+                        {% endif %}
+
+                        {% if question.explanation %}
+                            <p class="small text-muted fst-italic mt-1 mb-0">
+                                💡 {{ question.explanation }}
+                            </p>
+                        {% endif %}
+                    </div>
+
+                    {# Delete #}
+                    <form method="post"
+                          action="{{ path('teacher_quiz_question_delete', {quizId: quiz.id, questionId: question.id}) }}"
+                          onsubmit="return confirm('Supprimer cette question ?')">
+                        <input type="hidden" name="_token"
+                               value="{{ csrf_token('del_question_' ~ question.id) }}">
+                        <button class="btn btn-sm btn-outline-danger">✕</button>
+                    </form>
+                </div>
+            </li>
+            {% endfor %}
+            </ul>
+        {% endif %}
+    </div>
+
+    {# ── Add question form ─────────────────────────────────────────────────── #}
+    <div class="card shadow-sm">
+        <div class="card-header fw-semibold">Ajouter une question</div>
+        <div class="card-body">
+
+        {{ form_start(questionForm) }}
+
+        <div class="row g-3 mb-3">
+            <div class="col-sm-7">{{ form_row(questionForm.text) }}</div>
+            <div class="col-sm-3">{{ form_row(questionForm.type) }}</div>
+            <div class="col-sm-2">{{ form_row(questionForm.points) }}</div>
+        </div>
+
+        <div class="mb-4">{{ form_row(questionForm.explanation) }}</div>
+
+        <hr class="my-3">
+        <p class="small fw-semibold text-muted text-uppercase mb-2">Réponses</p>
+
+        <div class="row g-2">
+        {% for i in 1..6 %}
+            <div class="col-12">
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text bg-light" style="width:2.4rem;">{{ ['A','B','C','D','E','F'][i-1] }}</span>
+                    {{ form_widget(attribute(questionForm, 'answer' ~ i ~ 'Text'), {attr: {class: 'form-control form-control-sm'}}) }}
+                    <span class="input-group-text">
+                        {{ form_widget(attribute(questionForm, 'answer' ~ i ~ 'Correct')) }}
+                        <label class="ms-1 small mb-0">Correcte</label>
+                    </span>
+                </div>
+            </div>
+        {% endfor %}
+        </div>
+
+        <div class="mt-3">
+            <button class="btn btn-primary">Ajouter la question</button>
+        </div>
+
+        {{ form_end(questionForm) }}
+        </div>
+    </div>
+
+</div>
+
+{# ── Sidebar: quiz settings + stats ───────────────────────────────────────── #}
+<div class="col-lg-4">
+
+    <div class="card shadow-sm mb-3">
+        <div class="card-header fw-semibold small text-uppercase">Paramètres</div>
+        <ul class="list-group list-group-flush small">
+            <li class="list-group-item d-flex justify-content-between">
+                <span>Score de passage</span><strong>{{ quiz.passingScore }}%</strong>
+            </li>
+            <li class="list-group-item d-flex justify-content-between">
+                <span>Limite de temps</span>
+                <strong>{{ quiz.timeLimitMinutes ? quiz.timeLimitMinutes ~ ' min' : 'Illimitée' }}</strong>
+            </li>
+            <li class="list-group-item d-flex justify-content-between">
+                <span>Reprises</span>
+                <strong>{{ quiz.allowRetakes ? (quiz.maxAttempts > 0 ? quiz.maxAttempts ~ ' max' : 'Illimitées') : 'Non' }}</strong>
+            </li>
+            <li class="list-group-item d-flex justify-content-between">
+                <span>Mélanger questions</span>
+                <strong>{{ quiz.shuffleQuestions ? 'Oui' : 'Non' }}</strong>
+            </li>
+            <li class="list-group-item d-flex justify-content-between">
+                <span>Afficher correction</span>
+                <strong>{{ quiz.showCorrectAnswers ? 'Oui' : 'Non' }}</strong>
+            </li>
+        </ul>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header fw-semibold small text-uppercase">
+            Tentatives ({{ attempts|length }})
+        </div>
+        {% if attempts is empty %}
+            <div class="card-body text-muted small text-center py-3">Aucune tentative.</div>
+        {% else %}
+            <ul class="list-group list-group-flush small">
+            {% for attempt in attempts|slice(0, 10) %}
+                <li class="list-group-item d-flex justify-content-between align-items-center py-2">
+                    <span class="text-muted">{{ attempt.startedAt|date('d/m/Y H:i') }}</span>
+                    {% if attempt.isCompleted %}
+                        <span class="badge bg-{{ attempt.isPassed ? 'success' : 'danger' }}">
+                            {{ attempt.score|number_format(0) }}%
+                        </span>
+                    {% else %}
+                        <span class="badge bg-warning text-dark">En cours</span>
+                    {% endif %}
+                </li>
+            {% endfor %}
+            </ul>
+        {% endif %}
+    </div>
+
+</div>
+</div>
+
+{% endblock %}

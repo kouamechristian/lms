@@ -1,0 +1,265 @@
+{% extends 'admin/layout.html.twig' %}
+{% block title %}Tableau de bord{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Tableau de bord</li>{% endblock %}
+
+{% block admin_content %}
+
+<div class="admin-page-header">
+    <div>
+        <h1 class="admin-page-title">Tableau de bord</h1>
+        <p class="admin-page-subtitle">Vue d'ensemble de la plateforme LearnHub</p>
+    </div>
+    <span class="filter-btn" style="cursor:default;">
+        📅 {{ currentYear }}
+    </span>
+</div>
+
+{# ── KPI Row 1 : Users & Courses ─────────────────────────────────────────── #}
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div class="kpi-icon" style="background:#eef2ff;">👥</div>
+            <div>
+                <div class="kpi-value" style="color:#6366f1;">{{ stats.users }}</div>
+                <div class="kpi-label">Utilisateurs</div>
+                <div class="kpi-delta text-success">{{ stats.active_users }} actifs</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div class="kpi-icon" style="background:#d1fae5;">🎓</div>
+            <div>
+                <div class="kpi-value" style="color:#10b981;">{{ stats.teachers }}</div>
+                <div class="kpi-label">Formateurs</div>
+                <div class="kpi-delta text-muted">{{ stats.users - stats.teachers }} étudiants</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div class="kpi-icon" style="background:#fef3c7;">📚</div>
+            <div>
+                <div class="kpi-value" style="color:#f59e0b;">{{ stats.courses }}</div>
+                <div class="kpi-label">Cours total</div>
+                <div class="kpi-delta text-muted">{{ stats.published }} publiés · {{ stats.draft }} brouillons</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div class="kpi-icon" style="background:#ede9fe;">🎯</div>
+            <div>
+                <div class="kpi-value" style="color:#8b5cf6;">{{ stats.enrollments }}</div>
+                <div class="kpi-label">Inscriptions</div>
+                <div class="kpi-delta text-muted">toutes formations</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{# ── KPI Row 2 : Revenue ──────────────────────────────────────────────────── #}
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div class="kpi-icon" style="background:#d1fae5;">💰</div>
+            <div>
+                <div class="kpi-value" style="color:#10b981;">{{ stats.revenue|number_format(2, ',', ' ') }} €</div>
+                <div class="kpi-label">Revenus totaux</div>
+                <div class="kpi-delta text-muted">paiements complétés</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div class="kpi-icon" style="background:#d1fae5;">✅</div>
+            <div>
+                <div class="kpi-value" style="color:#10b981;">{{ stats.paid }}</div>
+                <div class="kpi-label">Paiements réussis</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div class="kpi-icon" style="background:#fef3c7;">⏳</div>
+            <div>
+                <div class="kpi-value" style="color:#f59e0b;">{{ stats.pending }}</div>
+                <div class="kpi-label">En attente</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div class="kpi-icon" style="background:#fee2e2;">🔄</div>
+            <div>
+                <div class="kpi-value" style="color:#6366f1;">
+                    {% if stats.paid > 0 %}
+                        {{ ((stats.enrollments / stats.paid) * 100)|round(0) }}%
+                    {% else %}—{% endif %}
+                </div>
+                <div class="kpi-label">Taux de conversion</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{# ── Charts + Recent payments ─────────────────────────────────────────────── #}
+<div class="row g-4">
+
+    {# Revenue chart #}
+    <div class="col-lg-8">
+        <div class="chart-card">
+            <div class="chart-title">📈 Revenus mensuels — {{ currentYear }}</div>
+            <canvas id="revenueChart" height="120"></canvas>
+        </div>
+    </div>
+
+    {# Course status donut #}
+    <div class="col-lg-4">
+        <div class="chart-card h-100">
+            <div class="chart-title">📚 Statut des cours</div>
+            <canvas id="courseChart" height="180"></canvas>
+            <div class="mt-3 d-flex flex-column gap-1">
+                <div class="d-flex justify-content-between small">
+                    <span style="color:#10b981;">● Publiés</span>
+                    <strong>{{ stats.published }}</strong>
+                </div>
+                <div class="d-flex justify-content-between small">
+                    <span style="color:#f59e0b;">● Brouillons</span>
+                    <strong>{{ stats.draft }}</strong>
+                </div>
+                <div class="d-flex justify-content-between small">
+                    <span style="color:#6b7280;">● Archivés</span>
+                    <strong>{{ stats.courses - stats.published - stats.draft }}</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# Recent payments table #}
+    <div class="col-12">
+        <div class="admin-table-card">
+            <div class="admin-table-head">
+                <span class="admin-table-title">💳 Paiements récents</span>
+                <a href="{{ path('admin_payments_list') }}"
+                   class="btn-admin btn-admin-outline ms-auto">Voir tout →</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>ID transaction</th>
+                            <th>Montant</th>
+                            <th>Méthode</th>
+                            <th>Statut</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for payment in recentPayments %}
+                        <tr>
+                            <td>
+                                <code style="font-size:.8rem;color:#6366f1;">
+                                    {{ payment.transactionId ?? payment.id|slice(0,12) ~ '…' }}
+                                </code>
+                            </td>
+                            <td>
+                                <strong>{{ payment.amount|number_format(2, ',', ' ') }} {{ payment.currency }}</strong>
+                            </td>
+                            <td>
+                                <span class="status-pill pill-gray">{{ payment.method.value }}</span>
+                            </td>
+                            <td>
+                                {% if payment.status.value == 'completed' %}
+                                    <span class="status-pill pill-green">{{ payment.status.label() }}</span>
+                                {% elseif payment.status.value == 'pending' %}
+                                    <span class="status-pill pill-yellow">{{ payment.status.label() }}</span>
+                                {% elseif payment.status.value == 'failed' %}
+                                    <span class="status-pill pill-red">{{ payment.status.label() }}</span>
+                                {% elseif payment.status.value == 'refunded' %}
+                                    <span class="status-pill pill-blue">{{ payment.status.label() }}</span>
+                                {% else %}
+                                    <span class="status-pill pill-gray">{{ payment.status.label() }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-muted">{{ payment.createdAt ? payment.createdAt|date('d/m/Y H:i') : '—' }}</td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">Aucun paiement enregistré.</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block javascripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+const months = {{ monthLabels|json_encode|raw }};
+const revenue = {{ revenueData|json_encode|raw }};
+const enrolled = {{ enrollData|json_encode|raw }};
+
+// Revenue bar chart
+new Chart(document.getElementById('revenueChart'), {
+    type: 'bar',
+    data: {
+        labels: months,
+        datasets: [{
+            label: 'Revenus (€)',
+            data: revenue,
+            backgroundColor: 'rgba(99,102,241,.25)',
+            borderColor: '#6366f1',
+            borderWidth: 2,
+            borderRadius: 6,
+            borderSkipped: false,
+        }, {
+            label: 'Inscriptions',
+            data: enrolled,
+            type: 'line',
+            borderColor: '#10b981',
+            backgroundColor: 'transparent',
+            borderWidth: 2,
+            pointRadius: 4,
+            pointBackgroundColor: '#10b981',
+            tension: .4,
+            yAxisID: 'y2',
+        }]
+    },
+    options: {
+        responsive: true,
+        interaction: { mode: 'index', intersect: false },
+        plugins: { legend: { position: 'top' } },
+        scales: {
+            y:  { beginAtZero: true, grid: { color: '#f3f4f6' }, ticks: { callback: v => v + ' €' } },
+            y2: { position: 'right', beginAtZero: true, grid: { display: false } },
+        }
+    }
+});
+
+// Course donut
+new Chart(document.getElementById('courseChart'), {
+    type: 'doughnut',
+    data: {
+        labels: ['Publiés', 'Brouillons', 'Archivés'],
+        datasets: [{
+            data: [{{ stats.published }}, {{ stats.draft }}, {{ stats.courses - stats.published - stats.draft }}],
+            backgroundColor: ['#10b981', '#f59e0b', '#9ca3af'],
+            borderWidth: 0,
+            hoverOffset: 6,
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        cutout: '65%',
+    }
+});
+</script>
+{% endblock %}

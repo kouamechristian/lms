@@ -1,0 +1,144 @@
+{% extends 'base.html.twig' %}
+{% block title %}Modifier mon profil — LearnHub{% endblock %}
+
+{% block body %}
+<div class="row justify-content-center">
+<div class="col-lg-7">
+
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:1.75rem;">
+        <div>
+            <div class="eyebrow mb-1">Compte</div>
+            <h1 class="display-md mb-0">Modifier mon profil</h1>
+        </div>
+        <a href="{{ path('app_profile') }}" class="btn-secondary-lms">
+            <i data-lucide="arrow-left" style="width:15px;height:15px;"></i>
+            Annuler
+        </a>
+    </div>
+
+    {{ form_start(form, {attr: {enctype: 'multipart/form-data', novalidate: 'novalidate'}}) }}
+
+    {# ── Avatar ───────────────────────────────────────────────────────── #}
+    <div class="card-flat p-4 mb-3">
+        <div style="font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;
+                    color:var(--c-text-3);margin-bottom:1rem;">Photo de profil</div>
+
+        <div style="display:flex;align-items:center;gap:1.25rem;flex-wrap:wrap;">
+            <div>
+                {% if user.avatarUrl %}
+                    <img src="{{ user.avatarUrl }}" id="avatarPreview" alt="Avatar actuel"
+                         style="width:72px;height:72px;border-radius:50%;object-fit:cover;border:2px solid var(--c-border);">
+                {% else %}
+                    <div id="avatarPreview"
+                         style="width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--c-brand),var(--c-brand-dark));
+                                color:#fff;font-size:1.5rem;font-weight:800;display:flex;align-items:center;justify-content:center;">
+                        {{ user.initials }}
+                    </div>
+                {% endif %}
+            </div>
+            <div style="flex:1;">
+                {{ form_widget(form.avatarFile) }}
+                <div style="font-size:.75rem;color:var(--c-text-3);margin-top:.35rem;">
+                    JPEG, PNG ou WebP · max 2 Mo
+                </div>
+                {{ form_errors(form.avatarFile) }}
+            </div>
+        </div>
+    </div>
+
+    {# ── Identity ──────────────────────────────────────────────────────── #}
+    <div class="card-flat p-4 mb-3">
+        <div style="font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;
+                    color:var(--c-text-3);margin-bottom:1rem;">Identité</div>
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label style="display:block;font-size:.8125rem;font-weight:600;margin-bottom:.4rem;color:var(--c-text);">
+                    Prénom
+                </label>
+                {{ form_widget(form.firstName, {attr: {class: 'form-control'}}) }}
+                {{ form_errors(form.firstName) }}
+            </div>
+            <div class="col-md-6">
+                <label style="display:block;font-size:.8125rem;font-weight:600;margin-bottom:.4rem;color:var(--c-text);">
+                    Nom
+                </label>
+                {{ form_widget(form.lastName, {attr: {class: 'form-control'}}) }}
+                {{ form_errors(form.lastName) }}
+            </div>
+        </div>
+    </div>
+
+    {# ── Email ─────────────────────────────────────────────────────────── #}
+    <div class="card-flat p-4 mb-3">
+        <div style="font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;
+                    color:var(--c-text-3);margin-bottom:1rem;">Adresse e-mail</div>
+
+        {{ form_widget(form.email, {attr: {class: 'form-control'}}) }}
+        {{ form_errors(form.email) }}
+        <div style="font-size:.75rem;color:var(--c-text-3);margin-top:.4rem;display:flex;align-items:center;gap:.35rem;">
+            <i data-lucide="info" style="width:13px;height:13px;"></i>
+            Changer votre e-mail réinitialisera la vérification.
+        </div>
+    </div>
+
+    {# ── About ─────────────────────────────────────────────────────────── #}
+    <div class="card-flat p-4 mb-3">
+        <div style="font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;
+                    color:var(--c-text-3);margin-bottom:1rem;">À propos</div>
+
+        <div class="mb-3">
+            <label style="display:block;font-size:.8125rem;font-weight:600;margin-bottom:.4rem;color:var(--c-text);">
+                Biographie
+            </label>
+            {{ form_widget(form.bio, {attr: {class: 'form-control', rows: 4}}) }}
+            {{ form_errors(form.bio) }}
+        </div>
+
+        <div class="mb-3">
+            <label style="display:block;font-size:.8125rem;font-weight:600;margin-bottom:.4rem;color:var(--c-text);">
+                Téléphone
+            </label>
+            {{ form_widget(form.phone, {attr: {class: 'form-control'}}) }}
+            {{ form_errors(form.phone) }}
+        </div>
+
+        <div>
+            <label style="display:block;font-size:.8125rem;font-weight:600;margin-bottom:.4rem;color:var(--c-text);">
+                Langue de l'interface
+            </label>
+            {{ form_widget(form.locale, {attr: {class: 'form-select'}}) }}
+            {{ form_errors(form.locale) }}
+        </div>
+    </div>
+
+    <div style="display:flex;gap:.75rem;padding-top:.5rem;">
+        <button type="submit" class="btn-primary-lms lg">
+            <i data-lucide="save" style="width:17px;height:17px;"></i>
+            Enregistrer les modifications
+        </button>
+        <a href="{{ path('app_profile') }}" class="btn-secondary-lms lg">Annuler</a>
+    </div>
+
+    {{ form_end(form) }}
+</div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+document.querySelector('input[type="file"]')?.addEventListener('change', function(e) {
+    var file = e.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(ev) {
+        var preview = document.getElementById('avatarPreview');
+        if (preview) {
+            preview.outerHTML = '<img id="avatarPreview" src="' + ev.target.result + '" '
+                + 'style="width:72px;height:72px;border-radius:50%;object-fit:cover;border:2px solid var(--c-border);">';
+        }
+    };
+    reader.readAsDataURL(file);
+});
+</script>
+{% endblock %}

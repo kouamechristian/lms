@@ -1,0 +1,117 @@
+{% extends 'admin/layout.html.twig' %}
+{% block title %}Nouvel utilisateur{% endblock %}
+{% block breadcrumb %}
+    <li class="breadcrumb-item">
+        <a href="{{ path('admin_users_list') }}" style="color:var(--brand);text-decoration:none;">Utilisateurs</a>
+    </li>
+    <li class="breadcrumb-item active">Nouvel utilisateur</li>
+{% endblock %}
+
+{% block admin_content %}
+
+<div class="admin-page-header">
+    <div>
+        <h1 class="admin-page-title">➕ Nouvel utilisateur</h1>
+        <p class="admin-page-subtitle">Créer un nouveau compte utilisateur</p>
+    </div>
+    <a href="{{ path('admin_users_list') }}" class="btn-admin btn-admin-outline">← Retour</a>
+</div>
+
+{{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
+
+<div class="row g-3">
+    <div class="col-lg-8">
+
+        {# ── Identity ─────────────────────────────────────────────────────── #}
+        <div class="admin-table-card mb-3">
+            <div class="admin-table-head">
+                <span class="admin-table-title">Identité</span>
+            </div>
+            <div class="p-4">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold" style="font-size:.85rem;">Prénom</label>
+                        {{ form_widget(form.firstName, {attr: {class: 'form-control', placeholder: 'Prénom'}}) }}
+                        {{ form_errors(form.firstName) }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold" style="font-size:.85rem;">Nom</label>
+                        {{ form_widget(form.lastName, {attr: {class: 'form-control', placeholder: 'Nom de famille'}}) }}
+                        {{ form_errors(form.lastName) }}
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-semibold" style="font-size:.85rem;">Adresse e-mail</label>
+                        {{ form_widget(form.email, {attr: {class: 'form-control', placeholder: 'email@exemple.com'}}) }}
+                        {{ form_errors(form.email) }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {# ── Password ──────────────────────────────────────────────────────── #}
+        <div class="admin-table-card mb-3">
+            <div class="admin-table-head">
+                <span class="admin-table-title">Mot de passe</span>
+            </div>
+            <div class="p-4">
+                <label class="form-label fw-semibold" style="font-size:.85rem;">Mot de passe</label>
+                {{ form_widget(form.plainPassword, {attr: {class: 'form-control', placeholder: 'Minimum 8 caractères'}}) }}
+                {{ form_errors(form.plainPassword) }}
+                <div class="text-muted mt-1" style="font-size:.78rem;">
+                    Min. 8 caractères, au moins une majuscule et un chiffre.
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="col-lg-4">
+
+        {# ── Roles ─────────────────────────────────────────────────────────── #}
+        <div class="admin-table-card mb-3">
+            <div class="admin-table-head">
+                <span class="admin-table-title">Rôles</span>
+            </div>
+            <div class="p-4">
+                <div style="display:flex;flex-direction:column;gap:.6rem;">
+                    {{ form_widget(form.roles) }}
+                </div>
+                {{ form_errors(form.roles) }}
+            </div>
+        </div>
+
+        {# ── Status ────────────────────────────────────────────────────────── #}
+        <div class="admin-table-card mb-3">
+            <div class="admin-table-head">
+                <span class="admin-table-title">Statut</span>
+            </div>
+            <div class="p-4">
+                <div class="form-check">
+                    {{ form_widget(form.isActive, {attr: {class: 'form-check-input'}}) }}
+                    <label class="form-check-label fw-semibold" style="font-size:.875rem;">
+                        Compte actif
+                    </label>
+                </div>
+                <div class="text-muted mt-1" style="font-size:.78rem;">
+                    Un compte inactif ne peut pas se connecter.
+                </div>
+                {{ form_errors(form.isActive) }}
+            </div>
+        </div>
+
+        {# ── Actions ───────────────────────────────────────────────────────── #}
+        <div style="display:flex;flex-direction:column;gap:.5rem;">
+            <button type="submit" class="btn-admin btn-admin-primary" style="width:100%;padding:.6rem;">
+                Créer l'utilisateur
+            </button>
+            <a href="{{ path('admin_users_list') }}" class="btn-admin btn-admin-outline" style="width:100%;padding:.6rem;text-align:center;">
+                Annuler
+            </a>
+        </div>
+
+    </div>
+</div>
+
+{{ form_end(form) }}
+
+{% endblock %}

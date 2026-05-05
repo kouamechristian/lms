@@ -1,0 +1,93 @@
+/* ─── Learn layout ──────────────────────────────────────────────────────── */
+.learn-layout {
+    margin-top: -1rem;   /* remove default main py-4 top padding */
+}
+
+/* ─── Sidebar ───────────────────────────────────────────────────────────── */
+.learn-sidebar-wrapper {
+    position: sticky;
+    top: 0;
+    height: calc(100vh - 64px);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.learn-sidebar {
+    height: 100%;
+}
+
+.sidebar-header {
+    background: #f8fafc;
+}
+
+.sidebar-module-btn {
+    color: #374151;
+    font-size: .78rem;
+    letter-spacing: .03em;
+    text-transform: uppercase;
+    border-bottom: 1px solid #f0f0f0 !important;
+}
+
+.sidebar-module-btn:hover {
+    background: #f3f4f6 !important;
+}
+
+.sidebar-chevron {
+    transition: transform .2s;
+    font-size: .65rem;
+}
+
+.sidebar-lesson-link {
+    color: #374151;
+    font-size: .82rem;
+    border-bottom: 1px solid #f9f9f9;
+    transition: background .15s;
+}
+
+.sidebar-lesson-link:hover {
+    background: #f0f4ff;
+    color: #1d4ed8;
+}
+
+.sidebar-lesson-active {
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-weight: 600;
+    border-left: 3px solid #3b82f6;
+}
+
+.sidebar-lesson-done .sidebar-lesson-title {
+    color: #6b7280;
+}
+
+/* ─── Top bar ───────────────────────────────────────────────────────────── */
+.lesson-topbar {
+    min-height: 52px;
+    box-shadow: 0 1px 4px rgba(0,0,0,.06);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+/* ─── Prose (lesson text content) ───────────────────────────────────────── */
+.lesson-content {
+    font-size: 1.05rem;
+    line-height: 1.75;
+    color: #1f2937;
+}
+
+.lesson-content p {
+    margin-bottom: 1rem;
+}
+
+/* ─── Footer nav ─────────────────────────────────────────────────────────── */
+.lesson-footer {
+    margin-top: 2rem;
+}
+
+@media (max-width: 768px) {
+    .learn-sidebar-wrapper {
+        display: none;
+    }
+}

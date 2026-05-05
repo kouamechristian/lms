@@ -1,0 +1,32 @@
+{% extends 'base.html.twig' %}
+{% block title %}Inscription confirmée — LMS{% endblock %}
+
+{% block body %}
+<div class="row justify-content-center">
+    <div class="col-lg-6 text-center py-5">
+        <div class="display-1 mb-3">🎉</div>
+        <h1 class="h2 mb-2">Inscription confirmée !</h1>
+        <p class="text-muted mb-1">Vous êtes maintenant inscrit à :</p>
+        <h2 class="h4 fw-bold mb-4">{{ enrollment.course.title }}</h2>
+
+        {% if enrollment.course.isFree %}
+            <p class="text-muted small mb-4">Cours gratuit — accès immédiat.</p>
+        {% else %}
+            <p class="text-muted small mb-4">
+                Montant payé : <strong>{{ enrollment.pricePaid }} €</strong>
+                · Inscrit le {{ enrollment.enrolledAt|date('d/m/Y') }}
+            </p>
+        {% endif %}
+
+        <div class="d-flex gap-3 justify-content-center">
+            <a href="{{ path('student_learn', {courseId: enrollment.course.id}) }}"
+               class="btn btn-primary btn-lg">
+                Commencer le cours →
+            </a>
+            <a href="{{ path('student_orders') }}" class="btn btn-outline-secondary btn-lg">
+                Mes inscriptions
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,271 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ course.title }} — LearnHub{% endblock %}
+
+{% block body_raw %}
+
+{# ── Course hero ──────────────────────────────────────────────────────────── #}
+<div class="course-hero">
+    <div class="container">
+        <div class="row align-items-start g-5">
+
+            {# Left: course info #}
+            <div class="col-lg-8">
+
+                {# Breadcrumb #}
+                <nav class="mb-3" aria-label="Breadcrumb">
+                    <div style="display:flex;align-items:center;gap:.5rem;font-size:.8125rem;color:var(--c-text-3);">
+                        <a href="{{ path('course_catalog') }}" style="color:var(--c-brand);text-decoration:none;">Catalogue</a>
+                        <i data-lucide="chevron-right" style="width:13px;height:13px;"></i>
+                        {% if course.category %}
+                            <span>{{ course.category.name }}</span>
+                            <i data-lucide="chevron-right" style="width:13px;height:13px;"></i>
+                        {% endif %}
+                        <span style="color:var(--c-text-2);">{{ course.title|slice(0,40) }}{% if course.title|length > 40 %}…{% endif %}</span>
+                    </div>
+                </nav>
+
+                {# Category badge #}
+                {% if course.category %}
+                    <div class="mb-3">
+                        <span class="badge-lms badge-brand">{{ course.category.name }}</span>
+                    </div>
+                {% endif %}
+
+                <h1 class="course-hero-title">{{ course.title }}</h1>
+
+                {% if course.shortDescription %}
+                    <p class="course-hero-desc">{{ course.shortDescription }}</p>
+                {% endif %}
+
+                <div class="course-hero-meta">
+                    <span class="badge-lms badge-neutral">
+                        <i data-lucide="bar-chart-2" style="width:12px;height:12px;"></i>
+                        {{ course.level.label() }}
+                    </span>
+                    <span class="badge-lms badge-neutral">
+                        <i data-lucide="globe" style="width:12px;height:12px;"></i>
+                        {{ course.language|upper }}
+                    </span>
+                    {% if course.totalLessonsCount > 0 %}
+                        <span>
+                            <i data-lucide="play-circle"></i>
+                            {{ course.totalLessonsCount }} leçon{{ course.totalLessonsCount > 1 ? 's' : '' }}
+                        </span>
+                    {% endif %}
+                    {% if course.totalDurationMinutes > 0 %}
+                        <span>
+                            <i data-lucide="clock"></i>
+                            {{ course.totalDurationMinutes }} min
+                        </span>
+                    {% endif %}
+                    {% if course.averageRating is defined and course.averageRating > 0 %}
+                        <span style="color:var(--c-accent);font-weight:600;">
+                            <i data-lucide="star" style="width:14px;height:14px;fill:var(--c-accent);"></i>
+                            {{ course.averageRating|number_format(1) }}
+                            <span style="color:var(--c-text-3);font-weight:400;">({{ course.totalRatings }} avis)</span>
+                        </span>
+                    {% endif %}
+                </div>
+
+                {# Tags #}
+                {% if course.tags is defined and course.tags is not empty %}
+                    <div style="display:flex;flex-wrap:wrap;gap:.375rem;margin-top:.5rem;">
+                        {% for tag in course.tags %}
+                            <span class="badge-lms badge-neutral">{{ tag }}</span>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+            </div>
+
+            {# Right: purchase card in hero — visible on desktop #}
+            <div class="col-lg-4 d-none d-lg-block">
+                {% include 'course/_purchase_card.html.twig' %}
+            </div>
+            {# Purchase card for mobile (shown below hero on small screens) #}
+            <div class="col-12 d-lg-none">
+                {% include 'course/_purchase_card.html.twig' %}
+            </div>
+
+        </div>
+    </div>
+</div>
+
+{# ── Main content ─────────────────────────────────────────────────────────── #}
+<div style="padding:2.5rem 0;">
+    <div class="container">
+        <div class="row g-5">
+
+            {# Left column #}
+            <div class="col-lg-8">
+
+                {# Objectives #}
+                {% if course.objectives is defined and course.objectives is not empty %}
+                <div class="card-flat p-4 mb-4">
+                    <h2 style="font-size:1.1rem;font-weight:700;margin-bottom:1.25rem;display:flex;align-items:center;gap:.5rem;">
+                        <i data-lucide="target" style="width:18px;height:18px;color:var(--c-brand);"></i>
+                        Ce que vous apprendrez
+                    </h2>
+                    <div class="row g-2">
+                        {% for objective in course.objectives %}
+                            <div class="col-md-6">
+                                <div class="objective-item">
+                                    <i data-lucide="check-circle"></i>
+                                    <span style="font-size:.875rem;">{{ objective }}</span>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                {# Description #}
+                {% if course.description %}
+                <div class="card-flat p-4 mb-4">
+                    <h2 style="font-size:1.1rem;font-weight:700;margin-bottom:1rem;display:flex;align-items:center;gap:.5rem;">
+                        <i data-lucide="info" style="width:18px;height:18px;color:var(--c-brand);"></i>
+                        Description
+                    </h2>
+                    <div style="font-size:.9rem;color:var(--c-text-2);line-height:1.75;">{{ course.description }}</div>
+                </div>
+                {% endif %}
+
+                {# Requirements #}
+                {% if course.requirements is defined and course.requirements is not empty %}
+                <div class="card-flat p-4 mb-4">
+                    <h2 style="font-size:1.1rem;font-weight:700;margin-bottom:1rem;display:flex;align-items:center;gap:.5rem;">
+                        <i data-lucide="clipboard-list" style="width:18px;height:18px;color:var(--c-brand);"></i>
+                        Prérequis
+                    </h2>
+                    <ul style="padding-left:1.25rem;margin:0;display:flex;flex-direction:column;gap:.5rem;">
+                        {% for req in course.requirements %}
+                            <li style="font-size:.875rem;color:var(--c-text-2);">{{ req }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                {# Curriculum #}
+                <div class="mb-4">
+                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;">
+                        <h2 style="font-size:1.1rem;font-weight:700;margin:0;display:flex;align-items:center;gap:.5rem;">
+                            <i data-lucide="list" style="width:18px;height:18px;color:var(--c-brand);"></i>
+                            Programme du cours
+                        </h2>
+                        {% if course.modules is not empty %}
+                            <span style="font-size:.8125rem;color:var(--c-text-3);">
+                                {{ course.modules|length }} module{{ course.modules|length > 1 ? 's' : '' }} ·
+                                {{ course.totalLessonsCount }} leçon{{ course.totalLessonsCount > 1 ? 's' : '' }}
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    {% if course.modules is empty %}
+                        <div class="card-flat p-4 text-center">
+                            <i data-lucide="book-open" style="width:32px;height:32px;color:var(--c-text-3);display:block;margin:0 auto .75rem;"></i>
+                            <p style="color:var(--c-text-2);margin:0;font-size:.875rem;">Le programme sera disponible prochainement.</p>
+                        </div>
+                    {% else %}
+                        {% for module in course.modules %}
+                            <div class="curriculum-module {% if loop.first %}open{% endif %}" id="module{{ loop.index }}">
+                                <button class="curriculum-module-header" type="button"
+                                        onclick="toggleModule(this)">
+                                    <span style="width:24px;height:24px;border-radius:6px;background:var(--c-brand-light);color:var(--c-brand);display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:800;flex-shrink:0;">{{ loop.index }}</span>
+                                    <span style="flex:1;">{{ module.title }}</span>
+                                    <span style="font-size:.75rem;color:var(--c-text-3);font-weight:400;margin-right:.5rem;">
+                                        {{ module.lessons.count() }} leçon{{ module.lessons.count() > 1 ? 's' : '' }}
+                                        {% if module.totalDurationMinutes > 0 %} · {{ module.totalDurationMinutes }} min{% endif %}
+                                    </span>
+                                    <i data-lucide="chevron-down"></i>
+                                </button>
+                                <div class="curriculum-module-body">
+                                    {% for lesson in module.lessons %}
+                                        {% if lesson.isPublished %}
+                                            <div class="curriculum-lesson">
+                                                {% if lesson.type is defined %}
+                                                    {% if lesson.type.value == 'video' %}
+                                                        <i data-lucide="play-circle"></i>
+                                                    {% elseif lesson.type.value == 'quiz' %}
+                                                        <i data-lucide="help-circle"></i>
+                                                    {% else %}
+                                                        <i data-lucide="file-text"></i>
+                                                    {% endif %}
+                                                {% else %}
+                                                    <i data-lucide="file-text"></i>
+                                                {% endif %}
+                                                <span>{{ lesson.title }}</span>
+                                                {% if lesson.isFree is defined and lesson.isFree %}
+                                                    <span class="free-tag">Gratuit</span>
+                                                {% endif %}
+                                                <span class="lesson-duration">
+                                                    {{ lesson.durationMinutes is defined and lesson.durationMinutes > 0 ? lesson.durationMinutes ~ ' min' : '' }}
+                                                </span>
+                                            </div>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+
+            </div>
+
+            {# Right: sticky sidebar card on desktop #}
+            <div class="col-lg-4 d-none d-lg-block">
+                <div style="position:sticky;top:80px;">
+                    {% include 'course/_purchase_card.html.twig' %}
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<footer class="site-footer">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="footer-brand">
+                    <i data-lucide="graduation-cap" style="width:18px;height:18px;vertical-align:middle;margin-right:.35rem;"></i>
+                    Learn<span class="dot">Hub</span>
+                </div>
+                <p class="footer-desc">La plateforme de formation en ligne.</p>
+            </div>
+            <div class="col-6 col-lg-2 offset-lg-2">
+                <div class="footer-col-title">Plateforme</div>
+                <ul class="footer-links">
+                    <li><a href="{{ path('app_home') }}">Accueil</a></li>
+                    <li><a href="{{ path('course_catalog') }}">Catalogue</a></li>
+                </ul>
+            </div>
+            <div class="col-6 col-lg-2">
+                <div class="footer-col-title">Compte</div>
+                <ul class="footer-links">
+                    {% if app.user %}
+                        <li><a href="{{ path('app_profile') }}">Mon profil</a></li>
+                        <li><a href="{{ path('app_logout') }}">Déconnexion</a></li>
+                    {% else %}
+                        <li><a href="{{ path('app_login') }}">Connexion</a></li>
+                        <li><a href="{{ path('app_register') }}">Inscription</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>© {{ "now"|date("Y") }} LearnHub. Tous droits réservés.</span>
+        </div>
+    </div>
+</footer>
+
+{% endblock %}
+
+{% block javascripts %}
+<script>
+function toggleModule(btn) {
+    var module = btn.closest('.curriculum-module');
+    module.classList.toggle('open');
+    lucide.createIcons();
+}
+</script>
+{% endblock %}

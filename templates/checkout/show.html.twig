@@ -1,0 +1,98 @@
+{% extends 'base.html.twig' %}
+{% block title %}Passer commande — {{ course.title }}{% endblock %}
+
+{% block body %}
+<div class="row justify-content-center">
+<div class="col-lg-6">
+
+    {# ── Back link #}
+    <a href="{{ path('course_show', {slug: course.slug}) }}"
+       class="btn btn-outline-secondary btn-sm mb-4">← Retour au cours</a>
+
+    {# ── Course summary ──────────────────────────────────────────────────── #}
+    <div class="card mb-4 p-3">
+        <div class="d-flex gap-3 align-items-center">
+            {% if course.thumbnailUrl %}
+                <img src="{{ course.thumbnailUrl }}" class="rounded-3"
+                     style="width:72px;height:54px;object-fit:cover;" alt="">
+            {% endif %}
+            <div class="flex-grow-1">
+                <div class="fw-semibold" style="font-size:.9rem;">{{ course.title }}</div>
+                <div class="small text-muted">{{ course.level.label() }} · {{ course.language|upper }}</div>
+            </div>
+            <div class="fw-bold" style="font-size:1.35rem;color:var(--brand);">
+                {{ course.isFree ? 'Gratuit' : course.price ~ ' €' }}
+            </div>
+        </div>
+    </div>
+
+    {% if course.isFree %}
+    {# ── Free ──────────────────────────────────────────────────────────────── #}
+    <div class="card p-4 text-center">
+        <div style="font-size:2.5rem;margin-bottom:1rem;">🎁</div>
+        <h2 class="h4 fw-bold mb-2">Ce cours est gratuit !</h2>
+        <p class="text-muted mb-4">Confirmez votre inscription pour accéder à tout le contenu.</p>
+        <form method="post" action="{{ path('checkout_process', {courseId: course.id}) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('checkout_' ~ course.id) }}">
+            <button class="btn btn-brand btn-lg px-5 fw-semibold w-100">
+                S'inscrire gratuitement
+            </button>
+        </form>
+    </div>
+
+    {% else %}
+    {# ── Paid ──────────────────────────────────────────────────────────────── #}
+    <div class="card p-4">
+        <h2 class="h5 fw-bold mb-3">💳 Informations de paiement</h2>
+
+        <div class="alert alert-info py-2 small mb-4 d-flex gap-2">
+            <span>🔬</span>
+            <span>
+                <strong>Mode test.</strong>
+                Carte succès : <code>4242 4242 4242 4242</code> — Refus : <code>4000 0000 0000 0002</code>
+            </span>
+        </div>
+
+        <form method="post" action="{{ path('checkout_process', {courseId: course.id}) }}" novalidate>
+            <input type="hidden" name="_token" value="{{ csrf_token('checkout_' ~ course.id) }}">
+
+            <div class="mb-3">
+                <label for="card_name" class="form-label fw-semibold small">Nom sur la carte</label>
+                <input type="text" id="card_name" name="card_name"
+                       class="form-control" placeholder="Jean Dupont"
+                       required autocomplete="cc-name">
+            </div>
+            <div class="mb-3">
+                <label for="card_number" class="form-label fw-semibold small">Numéro de carte</label>
+                <input type="text" id="card_number" name="card_number"
+                       class="form-control" placeholder="4242 4242 4242 4242"
+                       maxlength="19" required autocomplete="cc-number">
+            </div>
+            <div class="row g-3 mb-4">
+                <div class="col-6">
+                    <label for="card_expiry" class="form-label fw-semibold small">Expiration</label>
+                    <input type="text" id="card_expiry" name="card_expiry"
+                           class="form-control" placeholder="MM / AA"
+                           maxlength="7" required autocomplete="cc-exp">
+                </div>
+                <div class="col-6">
+                    <label for="card_cvc" class="form-label fw-semibold small">CVC</label>
+                    <input type="text" id="card_cvc" name="card_cvc"
+                           class="form-control" placeholder="123"
+                           maxlength="4" required autocomplete="cc-csc">
+                </div>
+            </div>
+            <button class="btn btn-brand btn-lg w-100 fw-semibold">
+                Payer {{ course.price }} €
+            </button>
+        </form>
+    </div>
+
+    <p class="text-center text-muted small mt-3">
+        🔒 Paiement sécurisé — vos données ne sont pas conservées.
+    </p>
+    {% endif %}
+
+</div>
+</div>
+{% endblock %}

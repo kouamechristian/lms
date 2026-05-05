@@ -1,0 +1,218 @@
+{% extends 'admin/layout.html.twig' %}
+{% block title %}{{ course.title }}{% endblock %}
+{% block breadcrumb %}
+    <li class="breadcrumb-item">
+        <a href="{{ path('admin_courses_list') }}" style="color:var(--brand);text-decoration:none;">Cours</a>
+    </li>
+    <li class="breadcrumb-item active">{{ course.title|slice(0,40) }}</li>
+{% endblock %}
+
+{% block admin_content %}
+
+<div class="admin-page-header">
+    <div>
+        <h1 class="admin-page-title mb-1">{{ course.title }}</h1>
+        <p class="admin-page-subtitle mb-0">
+            {% if course.status.value == 'published' %}
+                <span class="status-pill pill-green">Publié</span>
+            {% elseif course.status.value == 'draft' %}
+                <span class="status-pill pill-yellow">Brouillon</span>
+            {% else %}
+                <span class="status-pill pill-gray">Archivé</span>
+            {% endif %}
+            &nbsp;
+            {% if course.isFree %}<span class="status-pill pill-green">Gratuit</span>
+            {% else %}<strong>{{ course.price }} €</strong>{% endif %}
+        </p>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+        {% if course.status.value == 'draft' %}
+            <form method="post" action="{{ path('admin_courses_publish', {id: course.id}) }}"
+                  onsubmit="return confirm('Publier ce cours ?')">
+                <input type="hidden" name="_token" value="{{ csrf_token('admin_course_' ~ course.id) }}">
+                <button class="btn-admin btn-admin-success">✅ Publier</button>
+            </form>
+        {% endif %}
+        {% if course.status.value == 'published' %}
+            <form method="post" action="{{ path('admin_courses_archive', {id: course.id}) }}"
+                  onsubmit="return confirm('Archiver ce cours ?')">
+                <input type="hidden" name="_token" value="{{ csrf_token('admin_course_' ~ course.id) }}">
+                <button class="btn-admin" style="background:#f3f4f6;color:#6b7280;border:1.5px solid #e5e7eb;">
+                    📦 Archiver
+                </button>
+            </form>
+        {% endif %}
+        <form method="post" action="{{ path('admin_courses_delete', {id: course.id}) }}"
+              onsubmit="return confirm('Supprimer définitivement ce cours ? Irréversible.')">
+            <input type="hidden" name="_token" value="{{ csrf_token('admin_course_delete_' ~ course.id) }}">
+            <button class="btn-admin btn-admin-danger">🗑 Supprimer</button>
+        </form>
+        <a href="{{ path('admin_courses_list') }}" class="btn-admin btn-admin-outline">← Retour</a>
+    </div>
+</div>
+
+<div class="row g-4">
+
+    {# ── Course info ───────────────────────────────────────────────────────── #}
+    <div class="col-lg-4">
+        <div class="admin-table-card p-4">
+            {% if course.thumbnailUrl %}
+                <img src="{{ course.thumbnailUrl }}" class="rounded-3 mb-3 w-100"
+                     style="height:160px;object-fit:cover;" alt="">
+            {% endif %}
+
+            <div class="d-flex flex-column gap-3">
+                <div>
+                    <div class="text-muted" style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;">Niveau</div>
+                    <div class="mt-1 small fw-semibold">{{ course.level.label() }}</div>
+                </div>
+                <div>
+                    <div class="text-muted" style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;">Langue</div>
+                    <div class="mt-1 small fw-semibold">{{ course.language|upper }}</div>
+                </div>
+                {% if course.category %}
+                <div>
+                    <div class="text-muted" style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;">Catégorie</div>
+                    <div class="mt-1 small fw-semibold">{{ course.category.name }}</div>
+                </div>
+                {% endif %}
+                <div>
+                    <div class="text-muted" style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;">Leçons</div>
+                    <div class="mt-1 small fw-semibold">{{ course.totalLessonsCount }}</div>
+                </div>
+                <div>
+                    <div class="text-muted" style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;">Durée</div>
+                    <div class="mt-1 small fw-semibold">{{ course.totalDurationMinutes }} min</div>
+                </div>
+                <div>
+                    <div class="text-muted" style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;">Inscriptions</div>
+                    <div class="mt-1 small fw-semibold">{{ enrollCount }}</div>
+                </div>
+                <div>
+                    <div class="text-muted" style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;">Créé le</div>
+                    <div class="mt-1 small fw-semibold">{{ course.createdAt ? course.createdAt|date('d/m/Y') : '—' }}</div>
+                </div>
+                {% if course.publishedAt %}
+                <div>
+                    <div class="text-muted" style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;">Publié le</div>
+                    <div class="mt-1 small fw-semibold">{{ course.publishedAt|date('d/m/Y') }}</div>
+                </div>
+                {% endif %}
+            </div>
+
+            <hr style="border-color:#f3f4f6;margin:1.25rem 0;">
+            <a href="{{ path('course_show', {slug: course.slug}) }}" target="_blank"
+               class="btn-admin btn-admin-outline w-100" style="display:block;text-align:center;text-decoration:none;">
+                👁 Voir la page publique
+            </a>
+        </div>
+    </div>
+
+    {# ── Description + Modules + Enrollments ───────────────────────────────── #}
+    <div class="col-lg-8 d-flex flex-column gap-4">
+
+        {# Description #}
+        {% if course.shortDescription or course.description %}
+        <div class="admin-table-card p-4">
+            <div class="fw-bold mb-2" style="font-size:.9rem;">📝 Description</div>
+            {% if course.shortDescription %}
+                <p class="small fw-semibold mb-2">{{ course.shortDescription }}</p>
+            {% endif %}
+            <p class="small text-muted mb-0">{{ course.description|slice(0, 500) }}{% if course.description|length > 500 %}…{% endif %}</p>
+        </div>
+        {% endif %}
+
+        {# Modules #}
+        <div class="admin-table-card">
+            <div class="admin-table-head">
+                <span class="admin-table-title">🗂 Modules ({{ course.modules.count() }})</span>
+            </div>
+            {% if course.modules is empty %}
+                <div class="text-center text-muted py-4 small">Aucun module.</div>
+            {% else %}
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr><th>#</th><th>Titre</th><th>Leçons</th><th>Durée</th></tr>
+                    </thead>
+                    <tbody>
+                    {% for module in course.modules %}
+                        <tr>
+                            <td class="text-muted small">{{ loop.index }}</td>
+                            <td class="fw-semibold small">{{ module.title }}</td>
+                            <td class="text-muted small">{{ module.lessons.count() }}</td>
+                            <td class="text-muted small">{{ module.totalDurationMinutes }} min</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+        </div>
+
+        {# Enrollments #}
+        <div class="admin-table-card">
+            <div class="admin-table-head">
+                <span class="admin-table-title">👥 Inscriptions ({{ enrollCount }})</span>
+            </div>
+            {% if enrollments is empty %}
+                <div class="text-center text-muted py-4 small">Aucune inscription.</div>
+            {% else %}
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Étudiant (ID)</th>
+                            <th>Progression</th>
+                            <th>Statut</th>
+                            <th>Inscrit le</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for enrollment in enrollments|slice(0, 20) %}
+                        <tr>
+                            <td>
+                                <a href="{{ path('admin_users_show', {id: enrollment.studentId}) }}"
+                                   class="small fw-semibold text-decoration-none" style="color:var(--brand);">
+                                    {{ enrollment.studentId|slice(0,8) }}…
+                                </a>
+                            </td>
+                            <td style="min-width:120px;">
+                                <div class="d-flex align-items-center gap-2">
+                                    <div style="flex:1;background:#f3f4f6;border-radius:99px;height:6px;">
+                                        <div style="width:{{ enrollment.progressPercent }}%;background:var(--brand);height:6px;border-radius:99px;"></div>
+                                    </div>
+                                    <span class="small text-muted">{{ enrollment.progressPercent }}%</span>
+                                </div>
+                            </td>
+                            <td>
+                                {% if enrollment.status.value == 'active' %}
+                                    <span class="status-pill pill-green">{{ enrollment.status.label() }}</span>
+                                {% elseif enrollment.status.value == 'completed' %}
+                                    <span class="status-pill pill-blue">{{ enrollment.status.label() }}</span>
+                                {% else %}
+                                    <span class="status-pill pill-gray">{{ enrollment.status.label() }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-muted small">
+                                {{ enrollment.enrolledAt ? enrollment.enrolledAt|date('d/m/Y') : '—' }}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    {% if enrollments|length > 20 %}
+                        <tr>
+                            <td colspan="4" class="text-center text-muted small py-2">
+                                … et {{ enrollments|length - 20 }} autres inscriptions
+                            </td>
+                        </tr>
+                    {% endif %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

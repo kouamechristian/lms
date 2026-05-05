@@ -1,0 +1,86 @@
+{% extends 'base.html.twig' %}
+{% block title %}Nouvelle leçon — {{ module.title }}{% endblock %}
+
+{% block body %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ path('teacher_courses_index') }}">Mes cours</a></li>
+                <li class="breadcrumb-item"><a href="{{ path('teacher_courses_show', {id: course.id}) }}">{{ course.title }}</a></li>
+                <li class="breadcrumb-item active">Nouvelle leçon</li>
+            </ol>
+        </nav>
+
+        <div class="card shadow-sm">
+            <div class="card-header"><strong>Nouvelle leçon dans "{{ module.title }}"</strong></div>
+            <div class="card-body p-4">
+                {{ form_start(form, {attr: {enctype: 'multipart/form-data'}}) }}
+
+                <div class="row">
+                    <div class="col-md-8 mb-3">
+                        {{ form_label(form.title) }}
+                        {{ form_widget(form.title) }}
+                        {{ form_errors(form.title) }}
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        {{ form_label(form.type) }}
+                        {{ form_widget(form.type) }}
+                        {{ form_errors(form.type) }}
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    {{ form_label(form.content) }}
+                    {{ form_widget(form.content) }}
+                </div>
+
+                <div class="row">
+                    <div class="col-md-7 mb-3">
+                        {{ form_label(form.videoUrl) }}
+                        {{ form_widget(form.videoUrl) }}
+                        {{ form_errors(form.videoUrl) }}
+                    </div>
+                    <div class="col-md-5 mb-3">
+                        {{ form_label(form.videoProvider) }}
+                        {{ form_widget(form.videoProvider) }}
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        {{ form_label(form.durationMinutes) }}
+                        {{ form_widget(form.durationMinutes) }}
+                        {{ form_errors(form.durationMinutes) }}
+                    </div>
+                    <div class="col-md-4 mb-3 d-flex align-items-end">
+                        <div class="form-check">
+                            {{ form_widget(form.isFree, {attr: {class: 'form-check-input'}}) }}
+                            {{ form_label(form.isFree, null, {label_attr: {class: 'form-check-label'}}) }}
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3 d-flex align-items-end">
+                        <div class="form-check">
+                            {{ form_widget(form.isPublished, {attr: {class: 'form-check-input'}}) }}
+                            {{ form_label(form.isPublished, null, {label_attr: {class: 'form-check-label'}}) }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    {{ form_label(form.attachmentFile) }}
+                    {{ form_widget(form.attachmentFile) }}
+                    {{ form_errors(form.attachmentFile) }}
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">Créer la leçon</button>
+                    <a href="{{ path('teacher_courses_show', {id: course.id}) }}" class="btn btn-outline-secondary">Annuler</a>
+                </div>
+
+                {{ form_end(form) }}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

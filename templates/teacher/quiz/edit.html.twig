@@ -1,0 +1,46 @@
+{% extends 'base.html.twig' %}
+{% block title %}Modifier le quiz — {{ quiz.title }}{% endblock %}
+
+{% block body %}
+<div class="row justify-content-center">
+<div class="col-lg-7">
+
+    <div class="d-flex align-items-center gap-3 mb-4">
+        <a href="{{ path('teacher_quiz_show', {quizId: quiz.id}) }}"
+           class="btn btn-outline-secondary btn-sm">← Quiz</a>
+        <h1 class="h4 mb-0">Modifier les paramètres</h1>
+    </div>
+
+    {{ form_start(form) }}
+    <div class="card shadow-sm">
+        <div class="card-header fw-semibold">Paramètres</div>
+        <div class="card-body">
+
+            <div class="mb-3">{{ form_row(form.title) }}</div>
+            <div class="mb-3">{{ form_row(form.description) }}</div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-sm-4">{{ form_row(form.passingScore) }}</div>
+                <div class="col-sm-4">{{ form_row(form.timeLimitMinutes) }}</div>
+                <div class="col-sm-4">{{ form_row(form.maxAttempts) }}</div>
+            </div>
+
+            <div class="row g-2 mb-2">
+                <div class="col-auto">{{ form_row(form.allowRetakes) }}</div>
+                <div class="col-auto">{{ form_row(form.shuffleQuestions) }}</div>
+                <div class="col-auto">{{ form_row(form.shuffleAnswers) }}</div>
+                <div class="col-auto">{{ form_row(form.showCorrectAnswers) }}</div>
+            </div>
+
+        </div>
+        <div class="card-footer d-flex gap-2">
+            <button class="btn btn-primary">Enregistrer</button>
+            <a href="{{ path('teacher_quiz_show', {quizId: quiz.id}) }}"
+               class="btn btn-outline-secondary">Annuler</a>
+        </div>
+    </div>
+    {{ form_end(form) }}
+
+</div>
+</div>
+{% endblock %}

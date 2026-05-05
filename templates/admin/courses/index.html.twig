@@ -1,0 +1,202 @@
+{% extends 'admin/layout.html.twig' %}
+{% block title %}Cours{% endblock %}
+{% block breadcrumb %}
+    <li class="breadcrumb-item active">Cours</li>
+{% endblock %}
+
+{% block admin_content %}
+
+<div class="admin-page-header">
+    <div>
+        <h1 class="admin-page-title">📚 Gestion des cours</h1>
+        <p class="admin-page-subtitle">{{ total }} cours au total</p>
+    </div>
+</div>
+
+{# ── KPIs ──────────────────────────────────────────────────────────────────── #}
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="kpi-card">
+            <div class="kpi-icon" style="background:#eef2ff;">📦</div>
+            <div>
+                <div class="kpi-value" style="color:#6366f1;">{{ stats.total }}</div>
+                <div class="kpi-label">Total</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="kpi-card">
+            <div class="kpi-icon" style="background:#d1fae5;">✅</div>
+            <div>
+                <div class="kpi-value" style="color:#10b981;">{{ stats.published }}</div>
+                <div class="kpi-label">Publiés</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="kpi-card">
+            <div class="kpi-icon" style="background:#fef3c7;">✏️</div>
+            <div>
+                <div class="kpi-value" style="color:#f59e0b;">{{ stats.draft }}</div>
+                <div class="kpi-label">Brouillons</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="kpi-card">
+            <div class="kpi-icon" style="background:#f3f4f6;">📦</div>
+            <div>
+                <div class="kpi-value" style="color:#6b7280;">{{ stats.archived }}</div>
+                <div class="kpi-label">Archivés</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{# ── Filters & Search ──────────────────────────────────────────────────────── #}
+<div class="filter-bar mb-0">
+    <a href="{{ path('admin_courses_list') }}"
+       class="filter-btn {{ statusFilter == '' and searchQuery == '' ? 'active' : '' }}">
+        Tous ({{ stats.total }})
+    </a>
+    <a href="{{ path('admin_courses_list', {status: 'published'}) }}"
+       class="filter-btn {{ statusFilter == 'published' ? 'active' : '' }}">
+        Publiés ({{ stats.published }})
+    </a>
+    <a href="{{ path('admin_courses_list', {status: 'draft'}) }}"
+       class="filter-btn {{ statusFilter == 'draft' ? 'active' : '' }}">
+        Brouillons ({{ stats.draft }})
+    </a>
+    <a href="{{ path('admin_courses_list', {status: 'archived'}) }}"
+       class="filter-btn {{ statusFilter == 'archived' ? 'active' : '' }}">
+        Archivés ({{ stats.archived }})
+    </a>
+</div>
+
+<div class="admin-table-card mt-3">
+    <div class="admin-table-head">
+        <span class="admin-table-title">{{ courses|length }} résultat(s)</span>
+        <form method="get" class="d-flex gap-2 ms-auto">
+            <input type="search" name="q" value="{{ searchQuery }}"
+                   class="search-input" placeholder="Rechercher un cours…" style="width:220px;">
+            <button type="submit" class="btn-admin btn-admin-primary">Chercher</button>
+            {% if searchQuery %}
+                <a href="{{ path('admin_courses_list') }}" class="btn-admin btn-admin-outline">Effacer</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Titre</th>
+                    <th>Statut</th>
+                    <th>Prix</th>
+                    <th>Modules</th>
+                    <th>Publié le</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for course in courses %}
+                <tr>
+                    <td>
+                        <a href="{{ path('admin_courses_show', {id: course.id}) }}"
+                           class="fw-semibold text-decoration-none" style="color:var(--text-main);">
+                            {{ course.title }}
+                        </a>
+                        {% if course.category %}
+                            <div class="small text-muted">{{ course.category.name }}</div>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if course.status.value == 'published' %}
+                            <span class="status-pill pill-green">Publié</span>
+                        {% elseif course.status.value == 'draft' %}
+                            <span class="status-pill pill-yellow">Brouillon</span>
+                        {% else %}
+                            <span class="status-pill pill-gray">Archivé</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if course.isFree %}
+                            <span class="status-pill pill-green">Gratuit</span>
+                        {% else %}
+                            <strong>{{ course.price }} €</strong>
+                        {% endif %}
+                    </td>
+                    <td class="text-muted">{{ course.modules.count() }}</td>
+                    <td class="text-muted small">
+                        {{ course.publishedAt ? course.publishedAt|date('d/m/Y') : '—' }}
+                    </td>
+                    <td>
+                        <div class="d-flex gap-1 justify-content-end">
+                            <a href="{{ path('admin_courses_show', {id: course.id}) }}"
+                               class="btn-admin btn-admin-outline">Détail</a>
+
+                            {% if course.status.value == 'draft' %}
+                                <form method="post"
+                                      action="{{ path('admin_courses_publish', {id: course.id}) }}"
+                                      onsubmit="return confirm('Publier ce cours ?')">
+                                    <input type="hidden" name="_token"
+                                           value="{{ csrf_token('admin_course_' ~ course.id) }}">
+                                    <button class="btn-admin btn-admin-success">Publier</button>
+                                </form>
+                            {% endif %}
+
+                            {% if course.status.value == 'published' %}
+                                <form method="post"
+                                      action="{{ path('admin_courses_archive', {id: course.id}) }}"
+                                      onsubmit="return confirm('Archiver « {{ course.title }} » ?')">
+                                    <input type="hidden" name="_token"
+                                           value="{{ csrf_token('admin_course_' ~ course.id) }}">
+                                    <button class="btn-admin"
+                                            style="background:#f3f4f6;color:#6b7280;border:1.5px solid #e5e7eb;">
+                                        Archiver
+                                    </button>
+                                </form>
+                            {% endif %}
+
+                            <form method="post"
+                                  action="{{ path('admin_courses_delete', {id: course.id}) }}"
+                                  onsubmit="return confirm('Supprimer définitivement « {{ course.title }} » ? Cette action est irréversible.')">
+                                <input type="hidden" name="_token"
+                                       value="{{ csrf_token('admin_course_delete_' ~ course.id) }}">
+                                <button class="btn-admin btn-admin-danger">Suppr.</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted py-5">Aucun cours trouvé.</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {# Pagination #}
+    {% if pages > 1 and searchQuery == '' and statusFilter == '' %}
+    <div class="d-flex justify-content-between align-items-center px-4 py-3 border-top">
+        <span class="small text-muted">Page {{ page }} / {{ pages }}</span>
+        <div class="admin-pagination">
+            <a href="{{ path('admin_courses_list', {page: max(1, page - 1)}) }}"
+               class="page-link-admin {{ page <= 1 ? 'disabled' : '' }}">←</a>
+            {% for p in 1..pages %}
+                {% if p == page or p <= 2 or p >= pages - 1 or (p >= page - 1 and p <= page + 1) %}
+                    <a href="{{ path('admin_courses_list', {page: p}) }}"
+                       class="page-link-admin {{ p == page ? 'active' : '' }}">{{ p }}</a>
+                {% elseif p == 3 or p == pages - 2 %}
+                    <span class="page-link-admin disabled">…</span>
+                {% endif %}
+            {% endfor %}
+            <a href="{{ path('admin_courses_list', {page: min(pages, page + 1)}) }}"
+               class="page-link-admin {{ page >= pages ? 'disabled' : '' }}">→</a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}

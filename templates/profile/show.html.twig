@@ -1,0 +1,129 @@
+{% extends 'base.html.twig' %}
+{% block title %}Mon profil — LearnHub{% endblock %}
+
+{% block body %}
+<div class="row justify-content-center g-4">
+
+    {# ── Avatar + name card ──────────────────────────────────────────────── #}
+    <div class="col-lg-3">
+        <div class="card-flat p-4 text-center">
+            <div style="margin-bottom:1rem;">
+                {% if user.avatarUrl %}
+                    <img src="{{ user.avatarUrl }}" alt="{{ user.fullName }}"
+                         style="width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid var(--c-border);">
+                {% else %}
+                    <div style="width:96px;height:96px;border-radius:50%;background:linear-gradient(135deg,var(--c-brand),var(--c-brand-dark));
+                                color:#fff;font-size:2rem;font-weight:800;display:flex;align-items:center;
+                                justify-content:center;margin:0 auto;">
+                        {{ user.initials }}
+                    </div>
+                {% endif %}
+            </div>
+
+            <div style="font-size:1.1rem;font-weight:700;letter-spacing:-.02em;color:var(--c-text);">
+                {{ user.fullName }}
+            </div>
+            <div style="font-size:.8125rem;color:var(--c-text-3);margin-top:.25rem;">
+                {{ user.email }}
+            </div>
+
+            <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:.35rem;margin-top:.75rem;">
+                {% for role in user.roles %}
+                    {% if role == 'ROLE_ADMIN' %}
+                        <span class="badge-lms badge-danger">Admin</span>
+                    {% elseif role == 'ROLE_TEACHER' %}
+                        <span class="badge-lms badge-brand">Formateur</span>
+                    {% elseif role == 'ROLE_STUDENT' %}
+                        <span class="badge-lms badge-success">Étudiant</span>
+                    {% endif %}
+                {% endfor %}
+            </div>
+
+            <div style="margin-top:1.25rem;padding-top:1rem;border-top:1px solid var(--c-border);">
+                <a href="{{ path('app_profile_edit') }}" class="btn-primary-lms sm w-100" style="justify-content:center;">
+                    <i data-lucide="edit-2" style="width:14px;height:14px;"></i>
+                    Modifier le profil
+                </a>
+            </div>
+        </div>
+    </div>
+
+    {# ── Details ─────────────────────────────────────────────────────────── #}
+    <div class="col-lg-6">
+        <div class="card-flat p-4 mb-3">
+            <div style="font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;
+                        color:var(--c-text-3);margin-bottom:1rem;">Informations personnelles</div>
+
+            <div style="display:flex;flex-direction:column;gap:.875rem;">
+                <div style="display:flex;align-items:center;gap:.75rem;">
+                    <i data-lucide="mail" style="width:16px;height:16px;color:var(--c-text-3);flex-shrink:0;"></i>
+                    <div>
+                        <div style="font-size:.75rem;color:var(--c-text-3);">E-mail</div>
+                        <div style="font-size:.9rem;font-weight:500;">
+                            {{ user.email }}
+                            {% if user.isEmailVerified %}
+                                <span class="badge-lms badge-success ms-1">
+                                    <i data-lucide="check" style="width:10px;height:10px;"></i> Vérifié
+                                </span>
+                            {% else %}
+                                <span class="badge-lms badge-warning ms-1">Non vérifié</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                {% if user.phone %}
+                <div style="display:flex;align-items:center;gap:.75rem;">
+                    <i data-lucide="phone" style="width:16px;height:16px;color:var(--c-text-3);flex-shrink:0;"></i>
+                    <div>
+                        <div style="font-size:.75rem;color:var(--c-text-3);">Téléphone</div>
+                        <div style="font-size:.9rem;font-weight:500;">{{ user.phone }}</div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <div style="display:flex;align-items:center;gap:.75rem;">
+                    <i data-lucide="globe" style="width:16px;height:16px;color:var(--c-text-3);flex-shrink:0;"></i>
+                    <div>
+                        <div style="font-size:.75rem;color:var(--c-text-3);">Langue</div>
+                        <div style="font-size:.9rem;font-weight:500;">{{ user.locale == 'fr' ? 'Français' : 'English' }}</div>
+                    </div>
+                </div>
+
+                <div style="display:flex;align-items:center;gap:.75rem;">
+                    <i data-lucide="shield-check" style="width:16px;height:16px;color:var(--c-text-3);flex-shrink:0;"></i>
+                    <div>
+                        <div style="font-size:.75rem;color:var(--c-text-3);">Statut du compte</div>
+                        <div style="font-size:.9rem;font-weight:500;">
+                            {% if user.isActive %}
+                                <span class="badge-lms badge-success">Actif</span>
+                            {% else %}
+                                <span class="badge-lms badge-danger">Désactivé</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                {% if user.lastLoginAt %}
+                <div style="display:flex;align-items:center;gap:.75rem;">
+                    <i data-lucide="clock" style="width:16px;height:16px;color:var(--c-text-3);flex-shrink:0;"></i>
+                    <div>
+                        <div style="font-size:.75rem;color:var(--c-text-3);">Dernière connexion</div>
+                        <div style="font-size:.9rem;font-weight:500;">{{ user.lastLoginAt|date('d/m/Y à H:i') }}</div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if user.bio %}
+        <div class="card-flat p-4">
+            <div style="font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;
+                        color:var(--c-text-3);margin-bottom:.75rem;">Biographie</div>
+            <p style="font-size:.9rem;color:var(--c-text-2);line-height:1.7;margin:0;">{{ user.bio }}</p>
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}

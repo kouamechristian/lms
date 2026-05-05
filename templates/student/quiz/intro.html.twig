@@ -1,0 +1,133 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ quiz.title }}{% endblock %}
+
+{% block body %}
+<div class="row justify-content-center">
+<div class="col-lg-7">
+
+    {# ── Back link ────────────────────────────────────────────────────────── #}
+    <a href="{{ path('student_lesson_show', {courseId: courseId, lessonId: quiz.lesson.id}) }}"
+       class="btn btn-outline-secondary btn-sm mb-4">← Retour à la leçon</a>
+
+    {# ── Quiz info card ───────────────────────────────────────────────────── #}
+    <div class="card shadow-sm mb-4">
+        <div class="card-body py-4">
+            <div class="d-flex align-items-start gap-3">
+                <span class="display-5">📝</span>
+                <div>
+                    <h1 class="h3 mb-1">{{ quiz.title }}</h1>
+                    {% if quiz.description %}
+                        <p class="text-muted mb-0">{{ quiz.description }}</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        {# Stats #}
+        <div class="card-footer bg-light">
+            <div class="row text-center g-0">
+                <div class="col border-end py-2">
+                    <div class="fw-bold">{{ quiz.questions|length }}</div>
+                    <div class="small text-muted">questions</div>
+                </div>
+                <div class="col border-end py-2">
+                    <div class="fw-bold">{{ quiz.totalPoints }}</div>
+                    <div class="small text-muted">points</div>
+                </div>
+                <div class="col border-end py-2">
+                    <div class="fw-bold">{{ quiz.passingScore }}%</div>
+                    <div class="small text-muted">score requis</div>
+                </div>
+                <div class="col py-2">
+                    <div class="fw-bold">
+                        {{ quiz.timeLimitMinutes ? quiz.timeLimitMinutes ~ ' min' : '∞' }}
+                    </div>
+                    <div class="small text-muted">temps</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# ── Best score / passed banner ───────────────────────────────────────── #}
+    {% if bestAttempt %}
+        <div class="alert alert-{{ hasPassed ? 'success' : 'warning' }} d-flex align-items-center gap-3 mb-4">
+            <span class="fs-4">{{ hasPassed ? '🏆' : '📊' }}</span>
+            <div>
+                <strong>Meilleur score : {{ bestAttempt.score|number_format(0) }}%</strong>
+                {% if hasPassed %}
+                    — <span class="text-success fw-semibold">Quiz réussi !</span>
+                {% else %}
+                    — Score insuffisant ({{ quiz.passingScore }}% requis)
+                {% endif %}
+                <br>
+                <span class="small text-muted">{{ count }} tentative(s)</span>
+            </div>
+            <a href="{{ path('student_quiz_result', {courseId: courseId, quizId: quiz.id, attemptId: bestAttempt.id}) }}"
+               class="btn btn-sm btn-outline-secondary ms-auto">Voir ma correction</a>
+        </div>
+    {% endif %}
+
+    {# ── Start button ─────────────────────────────────────────────────────── #}
+    {% if canAttempt %}
+        <form method="post"
+              action="{{ path('student_quiz_start', {courseId: courseId, quizId: quiz.id}) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('quiz_start_' ~ quiz.id) }}">
+            <button class="btn btn-primary btn-lg w-100 mb-3">
+                {% if count == 0 %}
+                    Commencer le quiz
+                {% else %}
+                    Recommencer (tentative {{ count + 1 }})
+                {% endif %}
+            </button>
+        </form>
+    {% elseif not quiz.allowRetakes %}
+        <div class="alert alert-secondary text-center">
+            Les reprises ne sont pas autorisées pour ce quiz.
+        </div>
+    {% else %}
+        <div class="alert alert-secondary text-center">
+            Nombre maximum de tentatives atteint.
+        </div>
+    {% endif %}
+
+    {# ── Attempt history ──────────────────────────────────────────────────── #}
+    {% if attempts is not empty %}
+    <div class="card shadow-sm mt-4">
+        <div class="card-header fw-semibold small text-uppercase">Mes tentatives</div>
+        <ul class="list-group list-group-flush">
+        {% for attempt in attempts %}
+            <li class="list-group-item d-flex align-items-center justify-content-between py-3">
+                <div>
+                    <span class="small text-muted me-2">
+                        {{ attempt.startedAt|date('d/m/Y H:i') }}
+                    </span>
+                    {% if attempt.isCompleted %}
+                        <span class="badge bg-{{ attempt.isPassed ? 'success' : 'danger' }} ms-1">
+                            {{ attempt.score|number_format(0) }}%
+                            {{ attempt.isPassed ? '— Réussi' : '— Échoué' }}
+                        </span>
+                        {% if attempt.timeTakenSeconds %}
+                            <span class="text-muted small ms-2">
+                                {{ (attempt.timeTakenSeconds / 60)|round(1) }} min
+                            </span>
+                        {% endif %}
+                    {% else %}
+                        <span class="badge bg-warning text-dark">En cours</span>
+                    {% endif %}
+                </div>
+                {% if attempt.isCompleted %}
+                    <a href="{{ path('student_quiz_result', {courseId: courseId, quizId: quiz.id, attemptId: attempt.id}) }}"
+                       class="btn btn-sm btn-outline-secondary">Correction</a>
+                {% else %}
+                    <a href="{{ path('student_quiz_take', {courseId: courseId, quizId: quiz.id, attemptId: attempt.id}) }}"
+                       class="btn btn-sm btn-warning">Reprendre</a>
+                {% endif %}
+            </li>
+        {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+</div>
+</div>
+{% endblock %}

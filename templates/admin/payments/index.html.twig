@@ -1,0 +1,269 @@
+{% extends 'admin/layout.html.twig' %}
+{% block title %}Paiements{% endblock %}
+{% block breadcrumb %}
+    <li class="breadcrumb-item active">Paiements</li>
+{% endblock %}
+
+{% block admin_content %}
+
+<div class="admin-page-header">
+    <div>
+        <h1 class="admin-page-title">💳 Gestion des paiements</h1>
+        <p class="admin-page-subtitle">{{ stats.total }} paiements enregistrés</p>
+    </div>
+</div>
+
+{# ── KPIs ──────────────────────────────────────────────────────────────────── #}
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-2">
+        <div class="kpi-card">
+            <div class="kpi-icon" style="background:#d1fae5;">💰</div>
+            <div>
+                <div class="kpi-value" style="color:#10b981;font-size:1.2rem;">
+                    {{ stats.revenue|number_format(0, ',', ' ') }} €
+                </div>
+                <div class="kpi-label">Revenus</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-2">
+        <div class="kpi-card">
+            <div class="kpi-icon" style="background:#d1fae5;">✅</div>
+            <div>
+                <div class="kpi-value" style="color:#10b981;">{{ stats.completed }}</div>
+                <div class="kpi-label">Complétés</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-2">
+        <div class="kpi-card">
+            <div class="kpi-icon" style="background:#fef3c7;">⏳</div>
+            <div>
+                <div class="kpi-value" style="color:#f59e0b;">{{ stats.pending }}</div>
+                <div class="kpi-label">En attente</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-2">
+        <div class="kpi-card">
+            <div class="kpi-icon" style="background:#fee2e2;">❌</div>
+            <div>
+                <div class="kpi-value" style="color:#ef4444;">{{ stats.failed }}</div>
+                <div class="kpi-label">Échoués</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-2">
+        <div class="kpi-card">
+            <div class="kpi-icon" style="background:#dbeafe;">🔄</div>
+            <div>
+                <div class="kpi-value" style="color:#3b82f6;">{{ stats.refunded }}</div>
+                <div class="kpi-label">Remboursés</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-2">
+        <div class="kpi-card">
+            <div class="kpi-icon" style="background:#eef2ff;">📋</div>
+            <div>
+                <div class="kpi-value" style="color:#6366f1;">{{ stats.total }}</div>
+                <div class="kpi-label">Total</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{# ── Filters ──────────────────────────────────────────────────────────────── #}
+<div class="filter-bar mb-0">
+    <a href="{{ path('admin_payments_list') }}"
+       class="filter-btn {{ statusFilter == '' ? 'active' : '' }}">
+        Tous ({{ stats.total }})
+    </a>
+    <a href="{{ path('admin_payments_list', {status: 'completed'}) }}"
+       class="filter-btn {{ statusFilter == 'completed' ? 'active' : '' }}">
+        Complétés ({{ stats.completed }})
+    </a>
+    <a href="{{ path('admin_payments_list', {status: 'pending'}) }}"
+       class="filter-btn {{ statusFilter == 'pending' ? 'active' : '' }}">
+        En attente ({{ stats.pending }})
+    </a>
+    <a href="{{ path('admin_payments_list', {status: 'failed'}) }}"
+       class="filter-btn {{ statusFilter == 'failed' ? 'active' : '' }}">
+        Échoués ({{ stats.failed }})
+    </a>
+    <a href="{{ path('admin_payments_list', {status: 'refunded'}) }}"
+       class="filter-btn {{ statusFilter == 'refunded' ? 'active' : '' }}">
+        Remboursés ({{ stats.refunded }})
+    </a>
+</div>
+
+{# ── Table ────────────────────────────────────────────────────────────────── #}
+<div class="admin-table-card mt-3">
+    <div class="admin-table-head">
+        <span class="admin-table-title">{{ payments|length }} paiement(s)</span>
+        {% if statusFilter != '' %}
+            <a href="{{ path('admin_payments_list') }}" class="btn-admin btn-admin-outline ms-auto">
+                Effacer filtre
+            </a>
+        {% endif %}
+    </div>
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>ID / Transaction</th>
+                    <th>Utilisateur</th>
+                    <th>Cours</th>
+                    <th>Montant</th>
+                    <th>Méthode</th>
+                    <th>Statut</th>
+                    <th>Date</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for payment in payments %}
+                <tr>
+                    <td>
+                        <div>
+                            <code style="font-size:.75rem;color:#6366f1;">
+                                {{ payment.id|slice(0,8) }}…
+                            </code>
+                        </div>
+                        {% if payment.transactionId %}
+                            <div class="small text-muted" style="font-size:.7rem;">
+                                {{ payment.transactionId|slice(0,20) }}…
+                            </div>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{{ path('admin_users_show', {id: payment.userId}) }}"
+                           class="small text-decoration-none" style="color:var(--brand);">
+                            {{ payment.userId|slice(0,8) }}…
+                        </a>
+                    </td>
+                    <td>
+                        <a href="{{ path('admin_courses_show', {id: payment.courseId}) }}"
+                           class="small text-decoration-none" style="color:var(--brand);">
+                            {{ payment.courseId|slice(0,8) }}…
+                        </a>
+                    </td>
+                    <td>
+                        <strong>{{ payment.amount|number_format(2, ',', ' ') }} {{ payment.currency }}</strong>
+                        {% if payment.discountAmount > 0 %}
+                            <div class="small text-muted">-{{ payment.discountAmount }} €</div>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="status-pill pill-gray">{{ payment.method.value }}</span>
+                    </td>
+                    <td>
+                        {% if payment.status.value == 'completed' %}
+                            <span class="status-pill pill-green">{{ payment.status.label() }}</span>
+                        {% elseif payment.status.value == 'pending' %}
+                            <span class="status-pill pill-yellow">{{ payment.status.label() }}</span>
+                        {% elseif payment.status.value == 'failed' %}
+                            <span class="status-pill pill-red">{{ payment.status.label() }}</span>
+                        {% elseif payment.status.value == 'refunded' %}
+                            <span class="status-pill pill-blue">{{ payment.status.label() }}</span>
+                        {% else %}
+                            <span class="status-pill pill-gray">{{ payment.status.label() }}</span>
+                        {% endif %}
+                        {% if payment.paidAt %}
+                            <div class="small text-muted" style="font-size:.7rem;">
+                                {{ payment.paidAt|date('d/m H:i') }}
+                            </div>
+                        {% endif %}
+                    </td>
+                    <td class="text-muted small">
+                        {{ payment.createdAt ? payment.createdAt|date('d/m/Y') : '—' }}
+                    </td>
+                    <td>
+                        <div class="d-flex gap-1 justify-content-end">
+                            {% if payment.status.value == 'completed' %}
+                                <button class="btn-admin btn-admin-danger"
+                                        onclick="openRefundModal('{{ payment.id }}', '{{ payment.amount }}', '{{ csrf_token('admin_refund_' ~ payment.id) }}')">
+                                    Rembourser
+                                </button>
+                            {% else %}
+                                <span class="text-muted small">—</span>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="8" class="text-center text-muted py-5">Aucun paiement trouvé.</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {# Pagination #}
+    {% if pages > 1 and statusFilter == '' %}
+    <div class="d-flex justify-content-between align-items-center px-4 py-3 border-top">
+        <span class="small text-muted">Page {{ page }} / {{ pages }}</span>
+        <div class="admin-pagination">
+            <a href="{{ path('admin_payments_list', {page: max(1, page - 1)}) }}"
+               class="page-link-admin {{ page <= 1 ? 'disabled' : '' }}">←</a>
+            {% for p in 1..pages %}
+                {% if p == page or p <= 2 or p >= pages - 1 or (p >= page - 1 and p <= page + 1) %}
+                    <a href="{{ path('admin_payments_list', {page: p}) }}"
+                       class="page-link-admin {{ p == page ? 'active' : '' }}">{{ p }}</a>
+                {% elseif p == 3 or p == pages - 2 %}
+                    <span class="page-link-admin disabled">…</span>
+                {% endif %}
+            {% endfor %}
+            <a href="{{ path('admin_payments_list', {page: min(pages, page + 1)}) }}"
+               class="page-link-admin {{ page >= pages ? 'disabled' : '' }}">→</a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+{# ── Refund modal ─────────────────────────────────────────────────────────── #}
+<div id="refundModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);
+     z-index:9000;display:none;align-items:center;justify-content:center;">
+    <div style="background:#fff;border-radius:16px;padding:2rem;min-width:380px;max-width:500px;
+                box-shadow:0 20px 60px rgba(0,0,0,.2);">
+        <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:.5rem;">🔄 Rembourser le paiement</h3>
+        <p class="text-muted small mb-3">Montant : <strong id="refundAmount"></strong></p>
+        <form method="post" id="refundForm">
+            <input type="hidden" name="_token" id="refundToken">
+            <div class="mb-3">
+                <label style="font-size:.85rem;font-weight:600;display:block;margin-bottom:.5rem;">
+                    Motif du remboursement
+                </label>
+                <input type="text" name="reason"
+                       style="width:100%;padding:.5rem .75rem;border:1.5px solid #e5e7eb;border-radius:8px;
+                              font-family:inherit;font-size:.875rem;"
+                       placeholder="Ex: demande du client, doublon…"
+                       value="Remboursement administratif">
+            </div>
+            <div class="d-flex gap-2 justify-content-end">
+                <button type="button" onclick="closeRefundModal()"
+                        class="btn-admin btn-admin-outline">Annuler</button>
+                <button type="submit" class="btn-admin btn-admin-danger">Confirmer le remboursement</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function openRefundModal(id, amount, token) {
+    document.getElementById('refundAmount').textContent = amount + ' €';
+    document.getElementById('refundForm').action = '/admin/payments/' + id + '/refund';
+    document.getElementById('refundToken').value = token;
+    const modal = document.getElementById('refundModal');
+    modal.style.display = 'flex';
+}
+function closeRefundModal() {
+    document.getElementById('refundModal').style.display = 'none';
+}
+document.getElementById('refundModal').addEventListener('click', function(e) {
+    if (e.target === this) closeRefundModal();
+});
+</script>
+
+{% endblock %}

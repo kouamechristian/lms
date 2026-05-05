@@ -1,0 +1,149 @@
+{% extends 'base.html.twig' %}
+{% block title %}Résultat — {{ quiz.title }}{% endblock %}
+
+{% block body %}
+<div class="row justify-content-center">
+<div class="col-lg-8">
+
+    {# ── Score hero ────────────────────────────────────────────────────────── #}
+    <div class="card shadow mb-4 text-center overflow-hidden">
+        <div class="card-body py-5
+                    {{ attempt.isPassed ? 'bg-success bg-opacity-10' : 'bg-danger bg-opacity-10' }}">
+
+            <div class="display-1 mb-2">{{ attempt.isPassed ? '🎉' : '😔' }}</div>
+
+            <div class="display-3 fw-bold
+                        {{ attempt.isPassed ? 'text-success' : 'text-danger' }}">
+                {{ attempt.score|number_format(0) }}%
+            </div>
+
+            <p class="h5 mt-2 mb-1">
+                {% if attempt.isPassed %}
+                    Quiz réussi !
+                {% else %}
+                    Score insuffisant
+                {% endif %}
+            </p>
+            <p class="text-muted mb-4">
+                Score requis : {{ quiz.passingScore }}%
+                {% if attempt.timeTakenSeconds %}
+                    &nbsp;·&nbsp; Temps : {{ (attempt.timeTakenSeconds / 60)|round(1) }} min
+                {% endif %}
+            </p>
+
+            <div class="d-flex gap-3 justify-content-center flex-wrap">
+                <a href="{{ path('student_lesson_show', {courseId: courseId, lessonId: lessonId}) }}"
+                   class="btn btn-outline-secondary">← Retour à la leçon</a>
+
+                {% if quiz.allowRetakes %}
+                    <a href="{{ path('student_quiz_intro', {courseId: courseId, quizId: quiz.id}) }}"
+                       class="btn btn-{{ attempt.isPassed ? 'outline-success' : 'primary' }}">
+                        {% if attempt.isPassed %}Recommencer{% else %}Réessayer{% endif %}
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    {# ── Correction (if enabled) ───────────────────────────────────────────── #}
+    {% if quiz.showCorrectAnswers %}
+    <h2 class="h5 mb-3">Correction détaillée</h2>
+
+    {% for question in quiz.questions %}
+        {% set qCorrection = correction[question.id] ?? null %}
+        {% set isAuto = question.type.hasAutomaticCorrection %}
+        {% set isOk = qCorrection and qCorrection.is_correct %}
+
+        <div class="card shadow-sm mb-3
+                    {{ isAuto ? (isOk ? 'border-success' : 'border-danger') : 'border-info' }}"
+             style="{{ isAuto ? 'border-left-width:4px;' : '' }}">
+
+            <div class="card-header d-flex align-items-center gap-2 py-2">
+                {% if isAuto %}
+                    <span class="badge bg-{{ isOk ? 'success' : 'danger' }}">
+                        {{ isOk ? '✓' : '✗' }}
+                    </span>
+                {% else %}
+                    <span class="badge bg-info text-dark">Correction manuelle</span>
+                {% endif %}
+                <span class="small fw-semibold">Q{{ loop.index }} — {{ question.type.label() }}</span>
+                <span class="ms-auto badge bg-light text-dark border">{{ question.points }} pt(s)</span>
+            </div>
+
+            <div class="card-body pb-2">
+                <p class="fw-semibold mb-3">{{ question.text }}</p>
+
+                {# Answers with color coding #}
+                {% if question.type.value != 'open_text' %}
+                <ul class="list-unstyled mb-0">
+                    {% for answer in question.answers %}
+                        {% set studentSelected = qCorrection and answer.id in qCorrection.student %}
+                        {% set isCorrect = answer.isCorrect %}
+
+                        <li class="d-flex align-items-center gap-2 mb-2 p-2 rounded
+                                   {{ isCorrect ? 'bg-success bg-opacity-10' : '' }}
+                                   {{ studentSelected and not isCorrect ? 'bg-danger bg-opacity-10' : '' }}">
+
+                            {# Indicator icon #}
+                            {% if isCorrect and studentSelected %}
+                                <span class="text-success fw-bold fs-5">✓</span>
+                            {% elseif isCorrect %}
+                                <span class="text-success">✓</span>
+                            {% elseif studentSelected %}
+                                <span class="text-danger fw-bold fs-5">✗</span>
+                            {% else %}
+                                <span class="text-muted">○</span>
+                            {% endif %}
+
+                            <span class="{{ isCorrect ? 'fw-semibold' : '' }}
+                                        {{ studentSelected and not isCorrect ? 'text-decoration-line-through text-muted' : '' }}">
+                                {{ answer.text }}
+                            </span>
+
+                            {# Labels #}
+                            {% if studentSelected and isCorrect %}
+                                <span class="badge bg-success ms-auto">Votre réponse ✓</span>
+                            {% elseif studentSelected %}
+                                <span class="badge bg-danger ms-auto">Votre réponse ✗</span>
+                            {% elseif isCorrect %}
+                                <span class="badge bg-success bg-opacity-75 ms-auto">Bonne réponse</span>
+                            {% endif %}
+
+                            {% if answer.explanation %}
+                                <span class="text-muted small fst-italic ms-1">— {{ answer.explanation }}</span>
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
+
+                {# ── Open text: show student's answer ─────────────────────── #}
+                {% else %}
+                    <div class="bg-light rounded p-3 small">
+                        {% set studentText = qCorrection.student[0] ?? null %}
+                        {% if studentText %}
+                            <p class="mb-0 fst-italic">« {{ studentText }} »</p>
+                        {% else %}
+                            <p class="mb-0 text-muted">Aucune réponse fournie.</p>
+                        {% endif %}
+                    </div>
+                {% endif %}
+
+                {# Question explanation #}
+                {% if question.explanation %}
+                    <div class="alert alert-light border mt-3 mb-0 py-2 small">
+                        💡 <em>{{ question.explanation }}</em>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    {% endfor %}
+
+    {% else %}
+        <div class="alert alert-info text-center">
+            La correction détaillée n'est pas disponible pour ce quiz.
+        </div>
+    {% endif %}
+
+</div>
+</div>
+{% endblock %}

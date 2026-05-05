@@ -1,0 +1,105 @@
+{# Shared purchase card for course/show.html.twig — expects: course, isEnrolled #}
+<div class="purchase-card">
+    {% if course.thumbnailUrl %}
+        <div class="purchase-card-thumb">
+            <img src="{{ course.thumbnailUrl }}" alt="{{ course.title }}">
+        </div>
+    {% endif %}
+
+    <div class="purchase-card-body">
+
+        {# Price #}
+        <div style="margin-bottom:1rem;">
+            {% if course.isFree %}
+                <div class="purchase-price-main purchase-price-free">Gratuit</div>
+            {% else %}
+                <div class="purchase-price-main">{{ course.price|number_format(2, ',', ' ') }} €</div>
+            {% endif %}
+        </div>
+
+        {# CTA #}
+        <div class="purchase-card-cta">
+            {% if app.user %}
+                {% if isEnrolled %}
+                    <a href="{{ path('student_learn', {courseId: course.id}) }}"
+                       class="btn-primary-lms w-100 lg" style="justify-content:center;">
+                        <i data-lucide="play" style="width:18px;height:18px;"></i>
+                        Continuer la formation
+                    </a>
+                {% else %}
+                    <a href="{{ path('checkout_show', {courseId: course.id}) }}"
+                       class="btn-primary-lms w-100 lg" style="justify-content:center;">
+                        {% if course.isFree %}
+                            <i data-lucide="user-plus" style="width:18px;height:18px;"></i>
+                            S'inscrire gratuitement
+                        {% else %}
+                            <i data-lucide="credit-card" style="width:18px;height:18px;"></i>
+                            Acheter — {{ course.price|number_format(2, ',', ' ') }} €
+                        {% endif %}
+                    </a>
+                {% endif %}
+            {% else %}
+                <a href="{{ path('app_register') }}"
+                   class="btn-primary-lms w-100 lg" style="justify-content:center;margin-bottom:.5rem;">
+                    <i data-lucide="user-plus" style="width:17px;height:17px;"></i>
+                    Créer un compte gratuit
+                </a>
+                <a href="{{ path('app_login') }}"
+                   class="btn-secondary-lms w-100" style="justify-content:center;">
+                    Se connecter
+                </a>
+            {% endif %}
+        </div>
+
+        {# Guarantee #}
+        <div class="purchase-card-guarantee">
+            <i data-lucide="shield-check"></i>
+            Accès à vie · Satisfait ou remboursé 30 jours
+        </div>
+
+        {# Divider #}
+        <div style="height:1px;background:var(--c-border);margin:1.25rem 0;"></div>
+
+        {# Includes #}
+        <div style="font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--c-text-3);margin-bottom:.75rem;">
+            Ce cours comprend
+        </div>
+        <ul class="purchase-include-list">
+            {% if course.totalLessonsCount > 0 %}
+                <li>
+                    <i data-lucide="play-circle"></i>
+                    {{ course.totalLessonsCount }} leçon{{ course.totalLessonsCount > 1 ? 's' : '' }} en vidéo
+                </li>
+            {% endif %}
+            {% if course.totalDurationMinutes > 0 %}
+                <li>
+                    <i data-lucide="clock"></i>
+                    {{ course.totalDurationMinutes }} min de contenu
+                </li>
+            {% endif %}
+            <li>
+                <i data-lucide="bar-chart-2"></i>
+                Niveau {{ course.level.label() }}
+            </li>
+            <li>
+                <i data-lucide="globe"></i>
+                Langue : {{ course.language|upper }}
+            </li>
+            <li>
+                <i data-lucide="infinity"></i>
+                Accès illimité à vie
+            </li>
+            <li>
+                <i data-lucide="award"></i>
+                Certificat de réussite
+            </li>
+            {% if course.publishedAt %}
+                <li>
+                    <i data-lucide="calendar"></i>
+                    Publié le {{ course.publishedAt|date('d/m/Y') }}
+                </li>
+            {% endif %}
+        </ul>
+
+    </div>
+</div>

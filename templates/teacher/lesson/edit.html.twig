@@ -1,0 +1,127 @@
+{% extends 'base.html.twig' %}
+{% block title %}Éditer : {{ lesson.title }}{% endblock %}
+
+{% block body %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ path('teacher_courses_index') }}">Mes cours</a></li>
+                <li class="breadcrumb-item"><a href="{{ path('teacher_courses_show', {id: course.id}) }}">{{ course.title }}</a></li>
+                <li class="breadcrumb-item active">Éditer leçon</li>
+            </ol>
+        </nav>
+
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <strong>Éditer : {{ lesson.title }}</strong>
+                <span class="badge bg-light text-dark border ms-2">{{ lesson.type }}</span>
+            </div>
+            <div class="card-body p-4">
+                {{ form_start(form, {attr: {enctype: 'multipart/form-data'}}) }}
+
+                <div class="mb-3">
+                    {{ form_label(form.title) }}
+                    {{ form_widget(form.title) }}
+                    {{ form_errors(form.title) }}
+                </div>
+
+                <div class="mb-3">
+                    {{ form_label(form.content) }}
+                    {{ form_widget(form.content) }}
+                </div>
+
+                <div class="row">
+                    <div class="col-md-7 mb-3">
+                        {{ form_label(form.videoUrl) }}
+                        {{ form_widget(form.videoUrl) }}
+                        {{ form_errors(form.videoUrl) }}
+                    </div>
+                    <div class="col-md-5 mb-3">
+                        {{ form_label(form.videoProvider) }}
+                        {{ form_widget(form.videoProvider) }}
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        {{ form_label(form.durationMinutes) }}
+                        {{ form_widget(form.durationMinutes) }}
+                    </div>
+                    <div class="col-md-4 mb-3 d-flex align-items-end">
+                        <div class="form-check">
+                            {{ form_widget(form.isFree, {attr: {class: 'form-check-input'}}) }}
+                            {{ form_label(form.isFree, null, {label_attr: {class: 'form-check-label'}}) }}
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3 d-flex align-items-end">
+                        <div class="form-check">
+                            {{ form_widget(form.isPublished, {attr: {class: 'form-check-input'}}) }}
+                            {{ form_label(form.isPublished, null, {label_attr: {class: 'form-check-label'}}) }}
+                        </div>
+                    </div>
+                </div>
+
+                {# Pièces jointes existantes #}
+                {% if lesson.attachments is not empty %}
+                <div class="mb-3">
+                    <label class="form-label">Pièces jointes existantes</label>
+                    {% for attachment in lesson.attachments %}
+                        <div class="d-flex align-items-center gap-2 mb-1">
+                            <a href="{{ attachment.url }}" target="_blank" class="text-decoration-none">
+                                📎 {{ attachment.name }}
+                            </a>
+                        </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <div class="mb-3">
+                    {{ form_label(form.attachmentFile) }}
+                    {{ form_widget(form.attachmentFile) }}
+                    {{ form_errors(form.attachmentFile) }}
+                    <div class="form-text">Ajoute un nouveau PDF (ne supprime pas les existants).</div>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">Enregistrer</button>
+                    <a href="{{ path('teacher_courses_show', {id: course.id}) }}" class="btn btn-outline-secondary">Annuler</a>
+                </div>
+
+                {{ form_end(form) }}
+            </div>
+        </div>
+
+        {# ── Quiz management (only for quiz-type lessons) ─────────────────── #}
+        {% if lesson.type == 'quiz' %}
+        <div class="card shadow-sm mt-4 border-primary">
+            <div class="card-header bg-primary bg-opacity-10 fw-semibold">
+                Quiz associé
+            </div>
+            <div class="card-body">
+                {% if lesson.quiz %}
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <strong>{{ lesson.quiz.title }}</strong><br>
+                            <span class="text-muted small">
+                                {{ lesson.quiz.questions|length }} question(s) ·
+                                {{ lesson.quiz.totalPoints }} pt(s) ·
+                                Score requis : {{ lesson.quiz.passingScore }}%
+                            </span>
+                        </div>
+                        <a href="{{ path('teacher_quiz_show', {quizId: lesson.quiz.id}) }}"
+                           class="btn btn-outline-primary">Gérer le quiz →</a>
+                    </div>
+                {% else %}
+                    <p class="text-muted mb-3">Aucun quiz associé à cette leçon.</p>
+                    <a href="{{ path('teacher_quiz_new', {lessonId: lesson.id}) }}"
+                       class="btn btn-primary">Créer le quiz</a>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

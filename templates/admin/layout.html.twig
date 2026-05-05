@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Admin{% endblock %} — LearnHub Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+    :root {
+        --sidebar-w: 240px;
+        --sidebar-bg: #0f172a;
+        --sidebar-hover: rgba(255,255,255,.07);
+        --sidebar-active: rgba(99,102,241,.25);
+        --sidebar-active-text: #818cf8;
+        --topbar-h: 60px;
+        --brand: #6366f1;
+        --brand-dark: #4f46e5;
+        --brand-light: #eef2ff;
+        --success: #10b981;
+        --warning: #f59e0b;
+        --danger: #ef4444;
+        --border: #e5e7eb;
+        --text-main: #111827;
+        --text-muted: #6b7280;
+        --bg-soft: #f9fafb;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+        font-family: 'Inter', system-ui, sans-serif;
+        background: var(--bg-soft);
+        color: var(--text-main);
+        margin: 0;
+        display: flex;
+        min-height: 100vh;
+    }
+
+    /* ── Sidebar ────────────────────────────────────────────────────────────── */
+    .admin-sidebar {
+        width: var(--sidebar-w);
+        min-width: var(--sidebar-w);
+        background: var(--sidebar-bg);
+        color: #cbd5e1;
+        display: flex;
+        flex-direction: column;
+        position: fixed;
+        top: 0; left: 0; bottom: 0;
+        overflow-y: auto;
+        z-index: 200;
+        transition: transform .25s;
+    }
+
+    .sidebar-brand {
+        padding: 1.5rem 1.25rem 1rem;
+        border-bottom: 1px solid rgba(255,255,255,.06);
+        margin-bottom: .5rem;
+    }
+    .sidebar-brand .logo {
+        font-weight: 800;
+        font-size: 1.1rem;
+        color: #fff;
+        letter-spacing: -.5px;
+    }
+    .sidebar-brand .logo span { color: var(--brand-light); opacity: .7; font-weight: 400; font-size: .7rem; display: block; margin-top: .1rem; }
+
+    .sidebar-section {
+        padding: 0 .75rem;
+        margin-bottom: .25rem;
+    }
+    .sidebar-label {
+        font-size: .65rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: #475569;
+        padding: .75rem .5rem .25rem;
+    }
+    .sidebar-link {
+        display: flex;
+        align-items: center;
+        gap: .65rem;
+        padding: .55rem .75rem;
+        border-radius: 8px;
+        color: #94a3b8;
+        text-decoration: none;
+        font-size: .85rem;
+        font-weight: 500;
+        transition: background .15s, color .15s;
+        margin-bottom: 2px;
+    }
+    .sidebar-link:hover {
+        background: var(--sidebar-hover);
+        color: #fff;
+    }
+    .sidebar-link.active {
+        background: var(--sidebar-active);
+        color: var(--sidebar-active-text);
+    }
+    .sidebar-link .icon {
+        width: 20px; text-align: center; font-style: normal; flex-shrink: 0;
+    }
+    .sidebar-link .badge-pill {
+        margin-left: auto;
+        font-size: .65rem;
+        background: rgba(99,102,241,.4);
+        color: #c7d2fe;
+        padding: .1rem .45rem;
+        border-radius: 99px;
+    }
+
+    .sidebar-divider {
+        border: none;
+        border-top: 1px solid rgba(255,255,255,.06);
+        margin: .5rem .75rem;
+    }
+
+    .sidebar-footer {
+        margin-top: auto;
+        padding: 1rem .75rem;
+        border-top: 1px solid rgba(255,255,255,.06);
+    }
+    .sidebar-footer a {
+        display: flex; align-items: center; gap: .5rem;
+        color: #64748b; font-size: .8rem; text-decoration: none;
+        padding: .4rem .5rem; border-radius: 6px;
+        transition: color .15s;
+    }
+    .sidebar-footer a:hover { color: #94a3b8; }
+
+    /* ── Main body ──────────────────────────────────────────────────────────── */
+    .admin-body {
+        margin-left: var(--sidebar-w);
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+    }
+
+    /* ── Topbar ─────────────────────────────────────────────────────────────── */
+    .admin-topbar {
+        height: var(--topbar-h);
+        background: #fff;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        padding: 0 1.5rem;
+        gap: 1rem;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+    }
+    .admin-topbar .breadcrumb { margin: 0; font-size: .85rem; }
+    .admin-topbar .breadcrumb-item + .breadcrumb-item::before { color: #d1d5db; }
+
+    .topbar-user {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: .6rem;
+        font-size: .85rem;
+    }
+    .topbar-avatar {
+        width: 32px; height: 32px; border-radius: 50%;
+        background: var(--brand); color: #fff;
+        font-size: .75rem; font-weight: 700;
+        display: flex; align-items: center; justify-content: center;
+    }
+
+    /* ── Content ────────────────────────────────────────────────────────────── */
+    .admin-content {
+        flex: 1;
+        padding: 1.75rem 1.5rem;
+        max-width: 1400px;
+        width: 100%;
+    }
+
+    /* ── Page header ────────────────────────────────────────────────────────── */
+    .admin-page-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+    }
+    .admin-page-title {
+        font-size: 1.35rem;
+        font-weight: 700;
+        color: var(--text-main);
+        margin: 0;
+    }
+    .admin-page-subtitle {
+        font-size: .85rem;
+        color: var(--text-muted);
+        margin: .15rem 0 0;
+    }
+
+    /* ── KPI cards ──────────────────────────────────────────────────────────── */
+    .kpi-card {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 1.25rem 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+    .kpi-icon {
+        width: 48px; height: 48px; border-radius: 12px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.35rem; flex-shrink: 0;
+    }
+    .kpi-value {
+        font-size: 1.6rem; font-weight: 800; line-height: 1;
+        margin-bottom: .2rem;
+    }
+    .kpi-label { font-size: .8rem; color: var(--text-muted); font-weight: 500; }
+    .kpi-delta { font-size: .75rem; margin-top: .2rem; }
+
+    /* ── Data table ─────────────────────────────────────────────────────────── */
+    .admin-table-card {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: hidden;
+    }
+    .admin-table-head {
+        padding: 1rem 1.25rem;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        gap: .75rem;
+        flex-wrap: wrap;
+    }
+    .admin-table-title { font-weight: 700; font-size: .95rem; }
+    .table { margin: 0; font-size: .875rem; }
+    .table th {
+        font-weight: 600; font-size: .75rem; text-transform: uppercase;
+        letter-spacing: .5px; color: var(--text-muted);
+        background: var(--bg-soft); border-top: none;
+        padding: .75rem 1rem;
+    }
+    .table td { padding: .75rem 1rem; vertical-align: middle; border-color: #f3f4f6; }
+    .table tbody tr:last-child td { border-bottom: none; }
+    .table tbody tr:hover { background: #fafafa; }
+
+    /* ── Status pills ───────────────────────────────────────────────────────── */
+    .status-pill {
+        display: inline-flex; align-items: center; gap: .3rem;
+        padding: .2rem .65rem; border-radius: 99px;
+        font-size: .72rem; font-weight: 600;
+    }
+    .status-pill::before { content: '●'; font-size: .5rem; }
+    .pill-green   { background: #d1fae5; color: #065f46; }
+    .pill-yellow  { background: #fef3c7; color: #92400e; }
+    .pill-red     { background: #fee2e2; color: #991b1b; }
+    .pill-blue    { background: #dbeafe; color: #1e40af; }
+    .pill-gray    { background: #f3f4f6; color: #374151; }
+    .pill-purple  { background: #ede9fe; color: #5b21b6; }
+
+    /* ── Filters bar ────────────────────────────────────────────────────────── */
+    .filter-bar {
+        display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 1rem;
+    }
+    .filter-btn {
+        padding: .35rem .85rem; border-radius: 8px; font-size: .8rem; font-weight: 600;
+        border: 1.5px solid var(--border); background: #fff; color: var(--text-muted);
+        cursor: pointer; transition: all .15s; text-decoration: none;
+    }
+    .filter-btn:hover  { border-color: var(--brand); color: var(--brand); }
+    .filter-btn.active { background: var(--brand); border-color: var(--brand); color: #fff; }
+
+    /* ── Search ─────────────────────────────────────────────────────────────── */
+    .search-input {
+        padding: .4rem .85rem; border: 1.5px solid var(--border); border-radius: 8px;
+        font-size: .85rem; outline: none; transition: border-color .15s;
+        font-family: inherit;
+    }
+    .search-input:focus { border-color: var(--brand); }
+
+    /* ── Action buttons ─────────────────────────────────────────────────────── */
+    .btn-admin { padding: .4rem .9rem; border-radius: 8px; font-size: .8rem; font-weight: 600; border: none; cursor: pointer; }
+    .btn-admin-primary { background: var(--brand); color: #fff; }
+    .btn-admin-primary:hover { background: var(--brand-dark); }
+    .btn-admin-outline { background: transparent; color: var(--brand); border: 1.5px solid var(--brand); }
+    .btn-admin-outline:hover { background: var(--brand-light); }
+    .btn-admin-danger { background: #fee2e2; color: var(--danger); border: 1.5px solid #fca5a5; }
+    .btn-admin-danger:hover { background: var(--danger); color: #fff; }
+    .btn-admin-success { background: #d1fae5; color: #065f46; border: 1.5px solid #6ee7b7; }
+    .btn-admin-success:hover { background: var(--success); color: #fff; }
+
+    /* ── Pagination ─────────────────────────────────────────────────────────── */
+    .admin-pagination { display: flex; gap: .35rem; flex-wrap: wrap; }
+    .page-link-admin {
+        padding: .35rem .7rem; border-radius: 6px; font-size: .8rem; font-weight: 600;
+        text-decoration: none; color: var(--text-muted); border: 1px solid var(--border); background: #fff;
+        transition: all .15s;
+    }
+    .page-link-admin:hover  { border-color: var(--brand); color: var(--brand); }
+    .page-link-admin.active { background: var(--brand); border-color: var(--brand); color: #fff; }
+    .page-link-admin.disabled { opacity: .4; pointer-events: none; }
+
+    /* ── Chart container ────────────────────────────────────────────────────── */
+    .chart-card {
+        background: #fff; border: 1px solid var(--border);
+        border-radius: 12px; padding: 1.5rem;
+    }
+    .chart-title { font-weight: 700; font-size: .95rem; margin-bottom: 1rem; }
+
+    /* ── Mobile sidebar toggle ──────────────────────────────────────────────── */
+    .sidebar-toggle {
+        display: none;
+        background: none; border: none; cursor: pointer;
+        padding: .25rem .5rem; border-radius: 6px;
+        font-size: 1.25rem;
+    }
+    @media (max-width: 768px) {
+        .admin-sidebar { transform: translateX(-100%); }
+        .admin-sidebar.open { transform: translateX(0); }
+        .admin-body { margin-left: 0; }
+        .sidebar-toggle { display: block; }
+        .sidebar-overlay {
+            display: none; position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 150;
+        }
+        .sidebar-overlay.open { display: block; }
+    }
+
+    /* ── Flash toasts ───────────────────────────────────────────────────────── */
+    .flash-stack {
+        position: fixed; top: 72px; right: 16px; z-index: 9999;
+        display: flex; flex-direction: column; gap: 8px; min-width: 280px;
+    }
+    .flash-toast {
+        padding: .75rem 1rem; border-radius: 10px; font-size: .875rem;
+        font-weight: 500; box-shadow: 0 4px 16px rgba(0,0,0,.12);
+        display: flex; align-items: center; gap: .5rem;
+        animation: slideIn .2s ease;
+    }
+    @keyframes slideIn { from { opacity:0; transform:translateX(20px); } to { opacity:1; transform:translateX(0); } }
+    .flash-success { background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; }
+    .flash-danger  { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .flash-warning { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .flash-info    { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+    </style>
+    {% block stylesheets %}{% endblock %}
+</head>
+<body>
+
+{# ── Sidebar ─────────────────────────────────────────────────────────────── #}
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+<aside class="admin-sidebar" id="adminSidebar">
+    <div class="sidebar-brand">
+        <div class="logo">
+            LearnHub
+            <span>Administration</span>
+        </div>
+    </div>
+
+    <div class="sidebar-section">
+        <div class="sidebar-label">Vue d'ensemble</div>
+        <a href="{{ path('admin_dashboard') }}"
+           class="sidebar-link {% if app.request.attributes.get('_route') == 'admin_dashboard' %}active{% endif %}">
+            <i class="icon">📊</i> Tableau de bord
+        </a>
+    </div>
+
+    <div class="sidebar-section">
+        <div class="sidebar-label">Gestion</div>
+        <a href="{{ path('admin_users_list') }}"
+           class="sidebar-link {% if app.request.attributes.get('_route') starts with 'admin_users' %}active{% endif %}">
+            <i class="icon">👥</i> Utilisateurs
+        </a>
+        <a href="{{ path('admin_courses_list') }}"
+           class="sidebar-link {% if app.request.attributes.get('_route') starts with 'admin_courses' %}active{% endif %}">
+            <i class="icon">📚</i> Cours
+        </a>
+        <a href="{{ path('admin_payments_list') }}"
+           class="sidebar-link {% if app.request.attributes.get('_route') starts with 'admin_payments' %}active{% endif %}">
+            <i class="icon">💳</i> Paiements
+        </a>
+    </div>
+
+    <hr class="sidebar-divider">
+
+    <div class="sidebar-footer">
+        <a href="{{ path('app_home') }}">← Retour au site</a>
+        <a href="{{ path('app_logout') }}" style="margin-top:.25rem;">🚪 Déconnexion</a>
+    </div>
+</aside>
+
+{# ── Main body ───────────────────────────────────────────────────────────── #}
+<div class="admin-body">
+
+    {# ── Topbar ──────────────────────────────────────────────────────────── #}
+    <header class="admin-topbar">
+        <button class="sidebar-toggle" onclick="toggleSidebar()">☰</button>
+
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item">
+                    <a href="{{ path('admin_dashboard') }}" style="color:var(--brand);text-decoration:none;">Admin</a>
+                </li>
+                {% block breadcrumb %}{% endblock %}
+            </ol>
+        </nav>
+
+        <div class="topbar-user">
+            {% if app.user %}
+                <div class="topbar-avatar">{{ app.user.initials }}</div>
+                <span class="fw-semibold">{{ app.user.firstName }}</span>
+            {% endif %}
+        </div>
+    </header>
+
+    {# ── Flash messages ──────────────────────────────────────────────────── #}
+    {% set flashMap = {'success':'flash-success','danger':'flash-danger','warning':'flash-warning','info':'flash-info','error':'flash-danger'} %}
+    {% for type, messages in app.flashes %}
+        {% for msg in messages %}
+        <div class="flash-stack">
+            <div class="flash-toast {{ flashMap[type] ?? 'flash-info' }}">
+                <span>{{ msg }}</span>
+                <button onclick="this.closest('.flash-stack').remove()"
+                        style="margin-left:auto;background:none;border:none;cursor:pointer;opacity:.5;font-size:1rem;">×</button>
+            </div>
+        </div>
+        {% endfor %}
+    {% endfor %}
+
+    {# ── Page content ────────────────────────────────────────────────────── #}
+    <main class="admin-content">
+        {% block admin_content %}{% endblock %}
+    </main>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+{% block javascripts %}{% endblock %}
+
+<script>
+function toggleSidebar() {
+    document.getElementById('adminSidebar').classList.toggle('open');
+    document.getElementById('sidebarOverlay').classList.toggle('open');
+}
+function closeSidebar() {
+    document.getElementById('adminSidebar').classList.remove('open');
+    document.getElementById('sidebarOverlay').classList.remove('open');
+}
+</script>
+</body>
+</html>

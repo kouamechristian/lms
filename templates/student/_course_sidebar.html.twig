@@ -1,0 +1,94 @@
+{#
+  Variables expected:
+    course              — Course entity
+    enrollment          — Enrollment entity
+    completedLessonIds  — string[] of completed lesson IDs
+    currentLesson       — Lesson|null (active lesson, for highlighting)
+#}
+
+<div class="learn-sidebar d-flex flex-column h-100">
+
+    {# ── Course header ─────────────────────────────────────────────────────── #}
+    <div class="sidebar-header px-3 py-3 border-bottom">
+        <a href="{{ path('student_learn', {courseId: course.id}) }}"
+           class="text-decoration-none text-dark">
+            <p class="fw-bold mb-1 small lh-sm">{{ course.title }}</p>
+        </a>
+
+        {# Progress bar #}
+        <div class="d-flex align-items-center gap-2 mt-2">
+            <div class="progress flex-grow-1" style="height:6px;">
+                <div class="progress-bar bg-success" style="width:{{ enrollment.progressPercent }}%;"></div>
+            </div>
+            <span class="small fw-semibold text-success">{{ enrollment.progressPercent }}%</span>
+        </div>
+        <p class="text-muted mb-0" style="font-size:.7rem;">
+            {{ completedLessonIds|length }} leçon(s) terminée(s)
+        </p>
+    </div>
+
+    {# ── Module / lesson list ──────────────────────────────────────────────── #}
+    <div class="overflow-auto flex-grow-1">
+        {% set moduleIndex = 0 %}
+        {% for module in course.modules %}
+            {% set moduleIndex = moduleIndex + 1 %}
+            <div class="sidebar-module">
+
+                {# Module title #}
+                <button class="sidebar-module-btn w-100 text-start px-3 py-2 border-0 bg-transparent
+                               d-flex align-items-center gap-2 fw-semibold small text-muted"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#mod-sidebar-{{ moduleIndex }}">
+                    <span class="sidebar-chevron">▾</span>
+                    <span>{{ moduleIndex }}. {{ module.title }}</span>
+                </button>
+
+                <div class="collapse show" id="mod-sidebar-{{ moduleIndex }}">
+                    {% for lesson in module.lessons %}
+                        {% if lesson.isPublished %}
+                            {% set done = lesson.id in completedLessonIds %}
+                            {% set active = currentLesson is not null and lesson.id == currentLesson.id %}
+
+                            <a href="{{ path('student_lesson_show', {courseId: course.id, lessonId: lesson.id}) }}"
+                               class="sidebar-lesson-link d-flex align-items-start gap-2 px-3 py-2 text-decoration-none
+                                      {{ active ? 'sidebar-lesson-active' : '' }}
+                                      {{ done ? 'sidebar-lesson-done' : '' }}">
+
+                                {# Completion indicator #}
+                                <span class="sidebar-lesson-icon mt-1 flex-shrink-0">
+                                    {% if done %}
+                                        <span class="text-success">✓</span>
+                                    {% elseif active %}
+                                        <span class="text-primary">▶</span>
+                                    {% else %}
+                                        <span class="text-muted lesson-type-icon">
+                                            {% if lesson.type == 'video' %}○{% elseif lesson.type == 'text' %}≡{% else %}?{% endif %}
+                                        </span>
+                                    {% endif %}
+                                </span>
+
+                                <span class="sidebar-lesson-title small">
+                                    {{ lesson.title }}
+                                    {% if lesson.durationMinutes > 0 %}
+                                        <span class="text-muted d-block" style="font-size:.7rem;">
+                                            {{ lesson.durationMinutes }} min
+                                        </span>
+                                    {% endif %}
+                                </span>
+                            </a>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+
+            </div>
+        {% endfor %}
+    </div>
+
+    {# ── Footer link ───────────────────────────────────────────────────────── #}
+    <div class="border-top px-3 py-2">
+        <a href="{{ path('student_orders') }}" class="text-muted small text-decoration-none">
+            ← Mes cours
+        </a>
+    </div>
+
+</div>

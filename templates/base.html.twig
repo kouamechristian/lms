@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}LearnHub{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="{{ asset('css/lms.css') }}" rel="stylesheet">
+    {% block stylesheets %}{% endblock %}
+    <script>
+        (function() {
+            var t = localStorage.getItem('lms-theme') || 'light';
+            document.documentElement.setAttribute('data-theme', t);
+        })();
+    </script>
+</head>
+<body>
+
+{# ── Navbar ──────────────────────────────────────────────────────────────── #}
+<nav class="lms-nav">
+    <div class="container">
+
+        <a class="nav-brand" href="{{ path('app_home') }}">
+            <i data-lucide="graduation-cap" style="width:22px;height:22px;"></i>
+            Learn<span class="dot">Hub</span>
+        </a>
+
+        <ul class="nav-links ms-3">
+            <li>
+                <a href="{{ path('app_home') }}"
+                   class="{{ app.request.attributes.get('_route') == 'app_home' ? 'active' : '' }}">
+                    <i data-lucide="home" style="width:15px;height:15px;"></i>
+                    Accueil
+                </a>
+            </li>
+            <li>
+                <a href="{{ path('course_catalog') }}"
+                   class="{{ app.request.attributes.get('_route') starts with 'course_' ? 'active' : '' }}">
+                    <i data-lucide="book-open" style="width:15px;height:15px;"></i>
+                    Catalogue
+                </a>
+            </li>
+        </ul>
+
+        <div class="nav-right">
+
+            {# Dark mode toggle #}
+            <button class="theme-toggle" id="themeToggle" aria-label="Changer le thème" type="button">
+                <i data-lucide="sun" class="icon-sun" style="width:16px;height:16px;"></i>
+                <i data-lucide="moon" class="icon-moon" style="width:16px;height:16px;"></i>
+            </button>
+
+            {% if app.user %}
+                {% if is_granted('ROLE_ADMIN') %}
+                    <a href="{{ path('admin_dashboard') }}"
+                       class="btn-secondary-lms sm"
+                       style="color:var(--c-danger);border-color:rgba(239,68,68,.3);">
+                        <i data-lucide="shield" style="width:14px;height:14px;"></i>
+                        Admin
+                    </a>
+                {% endif %}
+
+                {% if is_granted('ROLE_TEACHER') and not is_granted('ROLE_ADMIN') %}
+                    <a href="{{ path('teacher_dashboard') }}" class="btn-ghost-lms">
+                        <i data-lucide="layout-dashboard" style="width:15px;height:15px;"></i>
+                        Mes cours
+                    </a>
+                {% endif %}
+
+                {# User dropdown #}
+                <div class="nav-dropdown" id="userDropdown">
+                    <button class="nav-dropdown-trigger" type="button" id="dropdownTrigger">
+                        <span class="user-avatar" style="width:30px;height:30px;font-size:.7rem;">
+                            {{ app.user.initials }}
+                        </span>
+                        <span class="name">{{ app.user.firstName }}</span>
+                        <i data-lucide="chevron-down" class="chevron"></i>
+                    </button>
+                    <div class="dropdown-panel" id="dropdownPanel">
+                        <a class="dropdown-item-lms" href="{{ path('student_dashboard') }}">
+                            <i data-lucide="book-marked"></i>
+                            Mes formations
+                        </a>
+                        <a class="dropdown-item-lms" href="{{ path('student_orders') }}">
+                            <i data-lucide="receipt"></i>
+                            Mes commandes
+                        </a>
+                        <a class="dropdown-item-lms" href="{{ path('app_profile') }}">
+                            <i data-lucide="user-circle"></i>
+                            Mon profil
+                        </a>
+                        <div class="dropdown-divider-lms"></div>
+                        <a class="dropdown-item-lms danger" href="{{ path('app_logout') }}">
+                            <i data-lucide="log-out"></i>
+                            Déconnexion
+                        </a>
+                    </div>
+                </div>
+
+            {% else %}
+                <a href="{{ path('app_login') }}" class="btn-ghost-lms">Connexion</a>
+                <a href="{{ path('app_register') }}" class="btn-primary-lms sm">S'inscrire</a>
+            {% endif %}
+
+            {# Mobile hamburger #}
+            <button class="nav-hamburger" id="mobileMenuBtn" type="button" aria-label="Menu">
+                <i data-lucide="menu"></i>
+            </button>
+        </div>
+    </div>
+</nav>
+
+{# ── Mobile drawer ───────────────────────────────────────────────────────── #}
+<div class="nav-mobile" id="navMobile">
+    <div class="nav-mobile-overlay" id="mobileOverlay"></div>
+    <div class="nav-mobile-drawer">
+        <div class="nav-mobile-head">
+            <a class="nav-brand" href="{{ path('app_home') }}">
+                <i data-lucide="graduation-cap" style="width:20px;height:20px;"></i>
+                LearnHub
+            </a>
+            <button class="theme-toggle" id="closeMobileMenu" type="button">
+                <i data-lucide="x"></i>
+            </button>
+        </div>
+
+        <a class="nav-mobile-link" href="{{ path('app_home') }}">
+            <i data-lucide="home"></i> Accueil
+        </a>
+        <a class="nav-mobile-link" href="{{ path('course_catalog') }}">
+            <i data-lucide="book-open"></i> Catalogue
+        </a>
+
+        {% if app.user %}
+            <div class="dropdown-divider-lms my-2"></div>
+            <a class="nav-mobile-link" href="{{ path('student_dashboard') }}">
+                <i data-lucide="book-marked"></i> Mes formations
+            </a>
+            <a class="nav-mobile-link" href="{{ path('student_orders') }}">
+                <i data-lucide="receipt"></i> Mes commandes
+            </a>
+            <a class="nav-mobile-link" href="{{ path('app_profile') }}">
+                <i data-lucide="user-circle"></i> Mon profil
+            </a>
+            {% if is_granted('ROLE_TEACHER') %}
+                <a class="nav-mobile-link" href="{{ path('teacher_dashboard') }}">
+                    <i data-lucide="layout-dashboard"></i> Espace formateur
+                </a>
+            {% endif %}
+            {% if is_granted('ROLE_ADMIN') %}
+                <a class="nav-mobile-link" href="{{ path('admin_dashboard') }}"
+                   style="color:var(--c-danger);">
+                    <i data-lucide="shield"></i> Admin
+                </a>
+            {% endif %}
+            <div class="dropdown-divider-lms my-2"></div>
+            <a class="nav-mobile-link" href="{{ path('app_logout') }}"
+               style="color:var(--c-danger);">
+                <i data-lucide="log-out"></i> Déconnexion
+            </a>
+        {% else %}
+            <div class="dropdown-divider-lms my-2"></div>
+            <a class="nav-mobile-link" href="{{ path('app_login') }}">
+                <i data-lucide="log-in"></i> Connexion
+            </a>
+            <a class="nav-mobile-link" href="{{ path('app_register') }}"
+               style="color:var(--c-brand);font-weight:600;">
+                <i data-lucide="user-plus"></i> S'inscrire
+            </a>
+        {% endif %}
+    </div>
+</div>
+
+{# ── Flash messages ──────────────────────────────────────────────────────── #}
+{% set flashTypes = {'success':'toast-success','danger':'toast-danger','warning':'toast-warning','info':'toast-info','error':'toast-danger'} %}
+{% set hasFlash = false %}
+{% for type, messages in app.flashes %}{% if messages|length > 0 %}{% set hasFlash = true %}{% endif %}{% endfor %}
+{% if hasFlash %}
+<div class="toast-stack" id="toastStack">
+    {% for type, messages in app.flashes %}
+        {% set cls = flashTypes[type] ?? 'toast-info' %}
+        {% for message in messages %}
+            <div class="toast-item {{ cls }}">
+                {% if type == 'success' or type == 'completed' %}
+                    <i data-lucide="check-circle" style="width:16px;height:16px;flex-shrink:0;"></i>
+                {% elseif type == 'danger' or type == 'error' %}
+                    <i data-lucide="x-circle" style="width:16px;height:16px;flex-shrink:0;"></i>
+                {% elseif type == 'warning' %}
+                    <i data-lucide="alert-triangle" style="width:16px;height:16px;flex-shrink:0;"></i>
+                {% else %}
+                    <i data-lucide="info" style="width:16px;height:16px;flex-shrink:0;"></i>
+                {% endif %}
+                <span>{{ message }}</span>
+                <button onclick="this.closest('.toast-item').remove()"
+                        style="margin-left:auto;background:none;border:none;cursor:pointer;opacity:.5;font-size:1.1rem;line-height:1;color:inherit;" type="button">×</button>
+            </div>
+        {% endfor %}
+    {% endfor %}
+</div>
+<script>
+    setTimeout(function() {
+        var s = document.getElementById('toastStack');
+        if (s) { s.style.opacity = '0'; s.style.transition = 'opacity .4s'; setTimeout(function() { if(s) s.remove(); }, 400); }
+    }, 5000);
+</script>
+{% endif %}
+
+{# ── Page content ────────────────────────────────────────────────────────── #}
+{% block body_raw %}
+<main style="min-height:calc(100vh - 64px - 120px);">
+    <div class="container" style="padding-top:2.5rem;padding-bottom:2.5rem;">
+        {% block body %}{% endblock %}
+    </div>
+</main>
+{% endblock %}
+
+{# ── Footer ──────────────────────────────────────────────────────────────── #}
+<footer class="site-footer">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="footer-brand">
+                    <i data-lucide="graduation-cap" style="width:18px;height:18px;vertical-align:middle;margin-right:.35rem;"></i>
+                    Learn<span class="dot">Hub</span>
+                </div>
+                <p class="footer-desc">La plateforme de formation en ligne qui propulse votre carrière.</p>
+            </div>
+            <div class="col-6 col-lg-2 offset-lg-2">
+                <div class="footer-col-title">Plateforme</div>
+                <ul class="footer-links">
+                    <li><a href="{{ path('app_home') }}">Accueil</a></li>
+                    <li><a href="{{ path('course_catalog') }}">Catalogue</a></li>
+                    {% if app.user %}
+                        <li><a href="{{ path('student_dashboard') }}">Mes formations</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+            <div class="col-6 col-lg-2">
+                <div class="footer-col-title">Compte</div>
+                <ul class="footer-links">
+                    {% if app.user %}
+                        <li><a href="{{ path('app_profile') }}">Mon profil</a></li>
+                        <li><a href="{{ path('student_orders') }}">Commandes</a></li>
+                        <li><a href="{{ path('app_logout') }}">Déconnexion</a></li>
+                    {% else %}
+                        <li><a href="{{ path('app_login') }}">Connexion</a></li>
+                        <li><a href="{{ path('app_register') }}">Inscription</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>© {{ "now"|date("Y") }} LearnHub. Tous droits réservés.</span>
+            <div class="footer-bottom-links">
+                <a href="{{ path('app_home') }}">Mentions légales</a>
+                <a href="{{ path('app_home') }}">Confidentialité</a>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script>
+    lucide.createIcons();
+
+    /* ── Dark mode ── */
+    var themeToggle = document.getElementById('themeToggle');
+    function applyTheme(t) {
+        document.documentElement.setAttribute('data-theme', t);
+        localStorage.setItem('lms-theme', t);
+    }
+    if (themeToggle) {
+        themeToggle.addEventListener('click', function() {
+            var current = document.documentElement.getAttribute('data-theme');
+            applyTheme(current === 'dark' ? 'light' : 'dark');
+            lucide.createIcons();
+        });
+    }
+
+    /* ── User dropdown ── */
+    var userDropdown = document.getElementById('userDropdown');
+    var dropdownTrigger = document.getElementById('dropdownTrigger');
+    if (dropdownTrigger) {
+        dropdownTrigger.addEventListener('click', function(e) {
+            e.stopPropagation();
+            userDropdown.classList.toggle('open');
+        });
+        document.addEventListener('click', function() {
+            if (userDropdown) userDropdown.classList.remove('open');
+        });
+    }
+
+    /* ── Mobile menu ── */
+    var mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    var navMobile = document.getElementById('navMobile');
+    var mobileOverlay = document.getElementById('mobileOverlay');
+    var closeMobileMenu = document.getElementById('closeMobileMenu');
+    if (mobileMenuBtn) {
+        mobileMenuBtn.addEventListener('click', function() { navMobile.classList.add('open'); });
+    }
+    function closeMobile() { if (navMobile) navMobile.classList.remove('open'); }
+    if (mobileOverlay) mobileOverlay.addEventListener('click', closeMobile);
+    if (closeMobileMenu) closeMobileMenu.addEventListener('click', closeMobile);
+</script>
+{% block javascripts %}{% endblock %}
+{% block importmap %}{% endblock %}
+</body>
+</html>

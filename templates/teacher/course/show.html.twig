@@ -1,0 +1,178 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ course.title }} — Formateur{% endblock %}
+
+{% block body %}
+
+{# ── En-tête ─────────────────────────────────────────────────────────────── #}
+<div class="d-flex justify-content-between align-items-start mb-4">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item">
+                    <a href="{{ path('teacher_courses_index') }}">Mes cours</a>
+                </li>
+                <li class="breadcrumb-item active">{{ course.title }}</li>
+            </ol>
+        </nav>
+        <h1 class="mb-1">{{ course.title }}</h1>
+        <span class="badge bg-{{ course.status.value == 'published' ? 'success' : (course.status.value == 'archived' ? 'secondary' : 'warning text-dark') }} fs-6">
+            {{ course.status.value|capitalize }}
+        </span>
+    </div>
+
+    <div class="d-flex gap-2 flex-wrap">
+        <a href="{{ path('teacher_courses_edit', {id: course.id}) }}" class="btn btn-outline-primary">
+            Éditer
+        </a>
+
+        {% if course.isDraft %}
+            <form method="post" action="{{ path('teacher_courses_publish', {id: course.id}) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('publish_' ~ course.id) }}">
+                <button type="submit" class="btn btn-success">Publier</button>
+            </form>
+        {% elseif course.isPublished %}
+            <form method="post" action="{{ path('teacher_courses_archive', {id: course.id}) }}"
+                  onsubmit="return confirm('Archiver ce cours ?')">
+                <input type="hidden" name="_token" value="{{ csrf_token('archive_' ~ course.id) }}">
+                <button type="submit" class="btn btn-outline-warning">Archiver</button>
+            </form>
+        {% endif %}
+
+        <form method="post" action="{{ path('teacher_courses_delete', {id: course.id}) }}"
+              onsubmit="return confirm('Supprimer définitivement ce cours ?')">
+            <input type="hidden" name="_token" value="{{ csrf_token('delete_course_' ~ course.id) }}">
+            <button type="submit" class="btn btn-outline-danger">Supprimer</button>
+        </form>
+    </div>
+</div>
+
+{# ── Statistiques ─────────────────────────────────────────────────────────── #}
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="card text-center py-3">
+            <div class="fs-3 fw-bold">{{ course.modules.count() }}</div>
+            <small class="text-muted">Modules</small>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card text-center py-3">
+            <div class="fs-3 fw-bold">{{ course.totalLessonsCount }}</div>
+            <small class="text-muted">Leçons</small>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card text-center py-3">
+            <div class="fs-3 fw-bold">{{ course.totalDurationMinutes }}</div>
+            <small class="text-muted">Minutes</small>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card text-center py-3">
+            <div class="fs-3 fw-bold">{{ course.enrollmentsCount }}</div>
+            <small class="text-muted">Inscrits</small>
+        </div>
+    </div>
+</div>
+
+{# ── Modules & Leçons ─────────────────────────────────────────────────────── #}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h4">Contenu du cours</h2>
+    <a href="{{ path('teacher_modules_new', {courseId: course.id}) }}" class="btn btn-sm btn-outline-primary">
+        + Ajouter un module
+    </a>
+</div>
+
+{% if course.modules is empty %}
+    <div class="alert alert-warning">
+        Ce cours n'a pas encore de modules. Ajoutez-en un pour pouvoir le publier.
+    </div>
+{% endif %}
+
+<div class="accordion" id="modulesAccordion">
+{% for module in course.modules %}
+    <div class="accordion-item mb-2 shadow-sm">
+        <h3 class="accordion-header">
+            <button class="accordion-button {{ not loop.first ? 'collapsed' }}" type="button"
+                    data-bs-toggle="collapse" data-bs-target="#module{{ loop.index }}">
+                <span class="me-2 badge bg-secondary">{{ loop.index }}</span>
+                {{ module.title }}
+                <span class="ms-auto me-3 text-muted small">
+                    {{ module.lessons.count() }} leçon(s) · {{ module.totalDurationMinutes }} min
+                </span>
+            </button>
+        </h3>
+
+        <div id="module{{ loop.index }}" class="accordion-collapse collapse {{ loop.first ? 'show' }}"
+             data-bs-parent="#modulesAccordion">
+            <div class="accordion-body">
+
+                {# Actions module #}
+                <div class="d-flex justify-content-end gap-2 mb-3">
+                    <a href="{{ path('teacher_modules_edit', {courseId: course.id, id: module.id}) }}"
+                       class="btn btn-sm btn-outline-secondary">Éditer module</a>
+                    <a href="{{ path('teacher_lessons_new', {moduleId: module.id}) }}"
+                       class="btn btn-sm btn-outline-primary">+ Leçon</a>
+                    <form method="post"
+                          action="{{ path('teacher_modules_delete', {courseId: course.id, id: module.id}) }}"
+                          onsubmit="return confirm('Supprimer ce module et toutes ses leçons ?')">
+                        <input type="hidden" name="_token" value="{{ csrf_token('delete_module_' ~ module.id) }}">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Supprimer</button>
+                    </form>
+                </div>
+
+                {% if module.lessons is empty %}
+                    <p class="text-muted small">Aucune leçon. <a href="{{ path('teacher_lessons_new', {moduleId: module.id}) }}">Ajouter une leçon</a>.</p>
+                {% else %}
+                    <table class="table table-sm table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>#</th>
+                                <th>Titre</th>
+                                <th>Type</th>
+                                <th>Durée</th>
+                                <th>Statut</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for lesson in module.lessons %}
+                            <tr>
+                                <td>{{ loop.index }}</td>
+                                <td>
+                                    {{ lesson.title }}
+                                    {% if lesson.isFree %}<span class="badge bg-info text-dark ms-1">Gratuit</span>{% endif %}
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-dark border">{{ lesson.type }}</span>
+                                </td>
+                                <td>{{ lesson.durationMinutes }} min</td>
+                                <td>
+                                    {% if lesson.isPublished %}
+                                        <span class="badge bg-success">Publié</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">Brouillon</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end">
+                                    <a href="{{ path('teacher_lessons_edit', {moduleId: module.id, id: lesson.id}) }}"
+                                       class="btn btn-xs btn-outline-secondary btn-sm">Éditer</a>
+                                    <form method="post"
+                                          action="{{ path('teacher_lessons_delete', {moduleId: module.id, id: lesson.id}) }}"
+                                          class="d-inline"
+                                          onsubmit="return confirm('Supprimer cette leçon ?')">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('delete_lesson_' ~ lesson.id) }}">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">×</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+{% endfor %}
+</div>
+
+{% endblock %}

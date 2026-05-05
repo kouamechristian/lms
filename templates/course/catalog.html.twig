@@ -1,0 +1,155 @@
+{% extends 'base.html.twig' %}
+{% block title %}Catalogue des formations — LearnHub{% endblock %}
+
+{% block body_raw %}
+
+{# ── Page header ──────────────────────────────────────────────────────────── #}
+<div style="background:var(--c-bg-2);border-bottom:1px solid var(--c-border);padding:2.5rem 0 2rem;">
+    <div class="container">
+        <div class="eyebrow mb-2">Formations</div>
+        <h1 class="display-md mb-2">Catalogue des formations</h1>
+        <p class="lead-md mb-0">{{ courses|length }} formations disponibles pour développer vos compétences.</p>
+    </div>
+</div>
+
+{# ── Category filter pills ─────────────────────────────────────────────── #}
+<div style="background:var(--c-bg);border-bottom:1px solid var(--c-border);padding:.875rem 0;position:sticky;top:64px;z-index:100;">
+    <div class="container">
+        <div class="category-pills">
+            <button class="category-pill active" data-filter="all" type="button">
+                <i data-lucide="layout-grid" style="width:14px;height:14px;"></i>
+                Tous ({{ courses|length }})
+            </button>
+            <button class="category-pill" data-filter="free" type="button">
+                <i data-lucide="gift" style="width:14px;height:14px;"></i>
+                Gratuits
+            </button>
+            <button class="category-pill" data-filter="paid" type="button">
+                <i data-lucide="credit-card" style="width:14px;height:14px;"></i>
+                Payants
+            </button>
+            {% set categories = [] %}
+            {% for course in courses %}
+                {% if course.category is defined and course.category and course.category.name not in categories %}
+                    {% set categories = categories|merge([course.category.name]) %}
+                    <button class="category-pill" data-filter="cat-{{ course.category.name|lower|replace({' ':'-'}) }}" type="button">
+                        {{ course.category.name }}
+                    </button>
+                {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+{# ── Course grid ───────────────────────────────────────────────────────── #}
+<section class="section">
+    <div class="container">
+
+        {% if courses is empty %}
+            <div class="card-flat p-5 text-center">
+                <i data-lucide="search-x" style="width:56px;height:56px;color:var(--c-text-3);display:block;margin:0 auto 1.25rem;"></i>
+                <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:.5rem;">Aucune formation disponible</h3>
+                <p style="color:var(--c-text-2);margin-bottom:1.5rem;">Revenez bientôt, de nouvelles formations sont en préparation.</p>
+                <a href="{{ path('app_home') }}" class="btn-primary-lms sm">Retour à l'accueil</a>
+            </div>
+        {% else %}
+            <div class="row g-4" id="courseGrid">
+                {% for course in courses %}
+                    <div class="col-sm-6 col-lg-4 course-grid-item"
+                         data-free="{{ course.isFree ? 'true' : 'false' }}"
+                         data-cat="{{ course.category is defined and course.category ? 'cat-' ~ course.category.name|lower|replace({' ':'-'}) : '' }}">
+                        {{ include('components/_course_card.html.twig', {course: course}) }}
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div id="noResults" style="display:none;" class="text-center py-5">
+                <i data-lucide="search-x" style="width:48px;height:48px;color:var(--c-text-3);display:block;margin:0 auto 1rem;"></i>
+                <p style="color:var(--c-text-2);">Aucune formation dans cette catégorie.</p>
+            </div>
+        {% endif %}
+
+    </div>
+</section>
+
+{# ── CTA ──────────────────────────────────────────────────────────────── #}
+{% if not app.user %}
+<section class="section section-alt">
+    <div class="container text-center">
+        <div class="eyebrow mb-2">Commencez maintenant</div>
+        <h2 class="display-md mb-3">Créez votre compte gratuitement</h2>
+        <p class="lead-md mb-4">Accédez à toutes les formations et suivez votre progression.</p>
+        <a href="{{ path('app_register') }}" class="btn-primary-lms lg">
+            <i data-lucide="user-plus"></i>
+            S'inscrire gratuitement
+        </a>
+    </div>
+</section>
+{% endif %}
+
+<footer class="site-footer">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="footer-brand">
+                    <i data-lucide="graduation-cap" style="width:18px;height:18px;vertical-align:middle;margin-right:.35rem;"></i>
+                    Learn<span class="dot">Hub</span>
+                </div>
+                <p class="footer-desc">La plateforme de formation en ligne qui propulse votre carrière.</p>
+            </div>
+            <div class="col-6 col-lg-2 offset-lg-2">
+                <div class="footer-col-title">Plateforme</div>
+                <ul class="footer-links">
+                    <li><a href="{{ path('app_home') }}">Accueil</a></li>
+                    <li><a href="{{ path('course_catalog') }}">Catalogue</a></li>
+                </ul>
+            </div>
+            <div class="col-6 col-lg-2">
+                <div class="footer-col-title">Compte</div>
+                <ul class="footer-links">
+                    {% if app.user %}
+                        <li><a href="{{ path('app_profile') }}">Mon profil</a></li>
+                        <li><a href="{{ path('app_logout') }}">Déconnexion</a></li>
+                    {% else %}
+                        <li><a href="{{ path('app_login') }}">Connexion</a></li>
+                        <li><a href="{{ path('app_register') }}">Inscription</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>© {{ "now"|date("Y") }} LearnHub. Tous droits réservés.</span>
+            <div class="footer-bottom-links"><a href="#">Mentions légales</a><a href="#">Confidentialité</a></div>
+        </div>
+    </div>
+</footer>
+
+{% endblock %}
+
+{% block javascripts %}
+<script>
+document.querySelectorAll('.category-pill').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+        document.querySelectorAll('.category-pill').forEach(function(b) { b.classList.remove('active'); });
+        this.classList.add('active');
+
+        var filter = this.getAttribute('data-filter');
+        var items = document.querySelectorAll('.course-grid-item');
+        var visible = 0;
+
+        items.forEach(function(item) {
+            var show = filter === 'all'
+                || (filter === 'free'  && item.getAttribute('data-free') === 'true')
+                || (filter === 'paid'  && item.getAttribute('data-free') === 'false')
+                || (filter !== 'all' && filter !== 'free' && filter !== 'paid' && item.getAttribute('data-cat') === filter);
+
+            item.style.display = show ? '' : 'none';
+            if (show) visible++;
+        });
+
+        var noResults = document.getElementById('noResults');
+        if (noResults) noResults.style.display = visible === 0 ? '' : 'none';
+    });
+});
+</script>
+{% endblock %}

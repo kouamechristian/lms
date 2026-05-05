@@ -1,0 +1,236 @@
+{% extends 'admin/layout.html.twig' %}
+{% block title %}{{ user.fullName }}{% endblock %}
+{% block breadcrumb %}
+    <li class="breadcrumb-item">
+        <a href="{{ path('admin_users_list') }}" style="color:var(--brand);text-decoration:none;">Utilisateurs</a>
+    </li>
+    <li class="breadcrumb-item active">{{ user.fullName }}</li>
+{% endblock %}
+
+{% block admin_content %}
+
+<div class="admin-page-header">
+    <div class="d-flex align-items-center gap-3">
+        <div style="width:56px;height:56px;border-radius:50%;background:var(--brand);color:#fff;
+                    font-size:1.25rem;font-weight:700;display:flex;align-items:center;justify-content:center;">
+            {{ user.initials }}
+        </div>
+        <div>
+            <h1 class="admin-page-title mb-0">{{ user.fullName }}</h1>
+            <p class="admin-page-subtitle mb-0">{{ user.email }}</p>
+        </div>
+    </div>
+    <div class="d-flex gap-2">
+        {% if user.isActive %}
+            <span class="status-pill pill-green" style="font-size:.85rem;padding:.3rem .8rem;">Actif</span>
+        {% else %}
+            <span class="status-pill pill-red" style="font-size:.85rem;padding:.3rem .8rem;">Désactivé</span>
+        {% endif %}
+        <a href="{{ path('admin_users_list') }}" class="btn-admin btn-admin-outline">← Retour</a>
+    </div>
+</div>
+
+<div class="row g-4">
+
+    {# ── Profile card ──────────────────────────────────────────────────────── #}
+    <div class="col-lg-4">
+        <div class="admin-table-card p-4">
+            <div class="fw-bold mb-3" style="font-size:.9rem;">Informations</div>
+
+            <div class="d-flex flex-column gap-3">
+                <div>
+                    <div class="text-muted" style="font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.5px;">Rôles</div>
+                    <div class="mt-1 d-flex gap-1 flex-wrap">
+                        {% for role in user.roles %}
+                            {% if role == 'ROLE_ADMIN' %}
+                                <span class="status-pill pill-red">ADMIN</span>
+                            {% elseif role == 'ROLE_TEACHER' %}
+                                <span class="status-pill pill-blue">FORMATEUR</span>
+                            {% elseif role == 'ROLE_USER' %}
+                                <span class="status-pill pill-gray">UTILISATEUR</span>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+                <div>
+                    <div class="text-muted" style="font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.5px;">Email vérifié</div>
+                    <div class="mt-1">
+                        {{ user.isEmailVerified
+                            ? '<span class="status-pill pill-green">Oui</span>'
+                            : '<span class="status-pill pill-yellow">Non</span>' }}
+                    </div>
+                </div>
+                {% if user.phone %}
+                <div>
+                    <div class="text-muted" style="font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.5px;">Téléphone</div>
+                    <div class="mt-1 small">{{ user.phone }}</div>
+                </div>
+                {% endif %}
+                <div>
+                    <div class="text-muted" style="font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.5px;">Inscrit le</div>
+                    <div class="mt-1 small">{{ user.createdAt ? user.createdAt|date('d/m/Y à H:i') : '—' }}</div>
+                </div>
+                {% if user.lastLoginAt %}
+                <div>
+                    <div class="text-muted" style="font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.5px;">Dernière connexion</div>
+                    <div class="mt-1 small">{{ user.lastLoginAt|date('d/m/Y à H:i') }}</div>
+                </div>
+                {% endif %}
+                {% if user.bio %}
+                <div>
+                    <div class="text-muted" style="font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.5px;">Bio</div>
+                    <div class="mt-1 small text-muted">{{ user.bio }}</div>
+                </div>
+                {% endif %}
+            </div>
+
+            {# Actions #}
+            {% if not user.isAdmin() %}
+            <hr style="border-color:#f3f4f6;margin:1.25rem 0;">
+            <div class="d-flex flex-column gap-2">
+                {% if not user.isTeacher() %}
+                    <form method="post" action="{{ path('admin_users_promote', {id: user.id}) }}"
+                          onsubmit="return confirm('Promouvoir comme formateur ?')">
+                        <input type="hidden" name="_token" value="{{ csrf_token('promote_' ~ user.id) }}">
+                        <button type="submit" class="btn-admin btn-admin-success w-100">+ Promouvoir formateur</button>
+                    </form>
+                {% else %}
+                    <form method="post" action="{{ path('admin_users_revoke_teacher', {id: user.id}) }}"
+                          onsubmit="return confirm('Révoquer le rôle formateur ?')">
+                        <input type="hidden" name="_token" value="{{ csrf_token('revoke_' ~ user.id) }}">
+                        <button type="submit" class="btn-admin w-100"
+                                style="background:#fef3c7;color:#92400e;border:1.5px solid #fcd34d;">
+                            Révoquer formateur
+                        </button>
+                    </form>
+                {% endif %}
+
+                {% if user.isActive %}
+                    <form method="post" action="{{ path('admin_users_deactivate', {id: user.id}) }}"
+                          onsubmit="return confirm('Désactiver ce compte ?')">
+                        <input type="hidden" name="_token" value="{{ csrf_token('deactivate_' ~ user.id) }}">
+                        <button type="submit" class="btn-admin btn-admin-danger w-100">Désactiver le compte</button>
+                    </form>
+                {% else %}
+                    <form method="post" action="{{ path('admin_users_activate', {id: user.id}) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('activate_' ~ user.id) }}">
+                        <button type="submit" class="btn-admin btn-admin-success w-100">Réactiver le compte</button>
+                    </form>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {# ── Enrollments + Payments ────────────────────────────────────────────── #}
+    <div class="col-lg-8 d-flex flex-column gap-4">
+
+        {# Enrollments #}
+        <div class="admin-table-card">
+            <div class="admin-table-head">
+                <span class="admin-table-title">📚 Inscriptions ({{ enrollments|length }})</span>
+            </div>
+            {% if enrollments is empty %}
+                <div class="text-center text-muted py-4 small">Aucune inscription.</div>
+            {% else %}
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Cours</th>
+                            <th>Progression</th>
+                            <th>Statut</th>
+                            <th>Inscrit le</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for enrollment in enrollments %}
+                        <tr>
+                            <td class="fw-semibold small">{{ enrollment.course.title }}</td>
+                            <td style="min-width:120px;">
+                                <div class="d-flex align-items-center gap-2">
+                                    <div style="flex:1;background:#f3f4f6;border-radius:99px;height:6px;">
+                                        <div style="width:{{ enrollment.progressPercent }}%;background:var(--brand);height:6px;border-radius:99px;"></div>
+                                    </div>
+                                    <span class="small text-muted">{{ enrollment.progressPercent }}%</span>
+                                </div>
+                            </td>
+                            <td>
+                                {% if enrollment.status.value == 'active' %}
+                                    <span class="status-pill pill-green">{{ enrollment.status.label() }}</span>
+                                {% elseif enrollment.status.value == 'completed' %}
+                                    <span class="status-pill pill-blue">{{ enrollment.status.label() }}</span>
+                                {% else %}
+                                    <span class="status-pill pill-gray">{{ enrollment.status.label() }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-muted small">
+                                {{ enrollment.enrolledAt ? enrollment.enrolledAt|date('d/m/Y') : '—' }}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+        </div>
+
+        {# Payments #}
+        <div class="admin-table-card">
+            <div class="admin-table-head">
+                <span class="admin-table-title">💳 Paiements ({{ payments|length }})</span>
+            </div>
+            {% if payments is empty %}
+                <div class="text-center text-muted py-4 small">Aucun paiement.</div>
+            {% else %}
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Montant</th>
+                            <th>Méthode</th>
+                            <th>Statut</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for payment in payments %}
+                        <tr>
+                            <td>
+                                <code style="font-size:.75rem;color:#6366f1;">
+                                    {{ payment.transactionId ?? payment.id|slice(0,12) ~ '…' }}
+                                </code>
+                            </td>
+                            <td class="fw-semibold">
+                                {{ payment.amount|number_format(2, ',', ' ') }} {{ payment.currency }}
+                            </td>
+                            <td><span class="status-pill pill-gray">{{ payment.method.value }}</span></td>
+                            <td>
+                                {% if payment.status.value == 'completed' %}
+                                    <span class="status-pill pill-green">{{ payment.status.label() }}</span>
+                                {% elseif payment.status.value == 'pending' %}
+                                    <span class="status-pill pill-yellow">{{ payment.status.label() }}</span>
+                                {% elseif payment.status.value == 'failed' %}
+                                    <span class="status-pill pill-red">{{ payment.status.label() }}</span>
+                                {% elseif payment.status.value == 'refunded' %}
+                                    <span class="status-pill pill-blue">{{ payment.status.label() }}</span>
+                                {% else %}
+                                    <span class="status-pill pill-gray">{{ payment.status.label() }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-muted small">
+                                {{ payment.createdAt ? payment.createdAt|date('d/m/Y') : '—' }}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

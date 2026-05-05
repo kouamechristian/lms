@@ -1,0 +1,172 @@
+{% extends 'base.html.twig' %}
+{% block title %}Espace formateur — LearnHub{% endblock %}
+
+{% block body %}
+
+{# ── Header ───────────────────────────────────────────────────────────────── #}
+<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:2rem;">
+    <div>
+        <div class="eyebrow mb-1">Espace formateur</div>
+        <h1 class="display-md mb-0">Tableau de bord</h1>
+    </div>
+    <a href="{{ path('teacher_courses_new') }}" class="btn-primary-lms">
+        <i data-lucide="plus-circle"></i>
+        Nouveau cours
+    </a>
+</div>
+
+{# ── KPI tiles ─────────────────────────────────────────────────────────────── #}
+{% if courses is not empty %}
+{% set publishedCount = courses|filter(c => c.status.value == 'published')|length %}
+{% set draftCount     = courses|filter(c => c.status.value == 'draft')|length %}
+{% set archivedCount  = courses|filter(c => c.status.value == 'archived')|length %}
+
+<div class="kpi-row kpi-row-4 mb-5">
+    <div class="kpi-tile">
+        <div class="kpi-tile-icon" style="background:var(--c-brand-light);">
+            <i data-lucide="book-copy" style="color:var(--c-brand);"></i>
+        </div>
+        <div>
+            <div class="kpi-value" style="color:var(--c-brand);">{{ courses|length }}</div>
+            <div class="kpi-label">Total cours</div>
+        </div>
+    </div>
+    <div class="kpi-tile">
+        <div class="kpi-tile-icon" style="background:#d1fae5;">
+            <i data-lucide="check-circle" style="color:var(--c-success);"></i>
+        </div>
+        <div>
+            <div class="kpi-value" style="color:var(--c-success);">{{ publishedCount }}</div>
+            <div class="kpi-label">Publiés</div>
+        </div>
+    </div>
+    <div class="kpi-tile">
+        <div class="kpi-tile-icon" style="background:#fef3c7;">
+            <i data-lucide="edit-3" style="color:var(--c-accent);"></i>
+        </div>
+        <div>
+            <div class="kpi-value" style="color:var(--c-accent);">{{ draftCount }}</div>
+            <div class="kpi-label">Brouillons</div>
+        </div>
+    </div>
+    <div class="kpi-tile">
+        <div class="kpi-tile-icon" style="background:var(--c-bg-3);">
+            <i data-lucide="archive" style="color:var(--c-text-3);"></i>
+        </div>
+        <div>
+            <div class="kpi-value" style="color:var(--c-text-3);">{{ archivedCount }}</div>
+            <div class="kpi-label">Archivés</div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{# ── Empty state ───────────────────────────────────────────────────────────── #}
+{% if courses is empty %}
+<div style="text-align:center;padding:4rem 1rem;">
+    <div style="width:80px;height:80px;border-radius:var(--r-xl);background:var(--c-brand-light);display:flex;align-items:center;justify-content:center;margin:0 auto 1.5rem;">
+        <i data-lucide="book-plus" style="width:36px;height:36px;color:var(--c-brand);"></i>
+    </div>
+    <h3 style="font-size:1.25rem;font-weight:700;margin-bottom:.5rem;">Créez votre premier cours</h3>
+    <p style="color:var(--c-text-2);margin-bottom:1.75rem;max-width:360px;margin-left:auto;margin-right:auto;">
+        Partagez votre expertise avec des milliers d'apprenants et construisez votre audience.
+    </p>
+    <a href="{{ path('teacher_courses_new') }}" class="btn-primary-lms lg">
+        <i data-lucide="plus-circle"></i>
+        Créer mon premier cours
+    </a>
+</div>
+{% else %}
+
+{# ── Course cards ──────────────────────────────────────────────────────────── #}
+<div style="display:flex;align-items:center;gap:.5rem;margin-bottom:1rem;">
+    <span style="font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--c-text-3);">
+        Mes cours ({{ courses|length }})
+    </span>
+</div>
+
+<div class="row g-4">
+    {% for course in courses %}
+    <div class="col-md-6 col-lg-4">
+        <div class="card-lms" style="height:100%;display:flex;flex-direction:column;">
+
+            {# Thumbnail #}
+            <div style="aspect-ratio:16/9;overflow:hidden;background:var(--c-bg-3);position:relative;">
+                {% if course.thumbnailUrl %}
+                    <img src="{{ course.thumbnailUrl }}" alt="{{ course.title }}"
+                         style="width:100%;height:100%;object-fit:cover;">
+                {% else %}
+                    <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;
+                                background:linear-gradient(135deg,var(--c-brand-light),var(--c-brand-soft));font-size:2.5rem;">📘</div>
+                {% endif %}
+                {# Status badge on thumb #}
+                <div style="position:absolute;top:.625rem;left:.625rem;">
+                    {% if course.status.value == 'published' %}
+                        <span class="badge-lms badge-success">
+                            <i data-lucide="check-circle" style="width:10px;height:10px;"></i>
+                            Publié
+                        </span>
+                    {% elseif course.status.value == 'draft' %}
+                        <span class="badge-lms badge-warning">
+                            <i data-lucide="edit-3" style="width:10px;height:10px;"></i>
+                            Brouillon
+                        </span>
+                    {% else %}
+                        <span class="badge-lms badge-neutral">Archivé</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div style="padding:1.125rem;display:flex;flex-direction:column;flex:1;gap:.5rem;">
+                <div style="font-size:.9375rem;font-weight:700;line-height:1.35;color:var(--c-text);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">
+                    {{ course.title }}
+                </div>
+
+                {% if course.shortDescription %}
+                    <div style="font-size:.8rem;color:var(--c-text-3);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.5;">
+                        {{ course.shortDescription }}
+                    </div>
+                {% endif %}
+
+                <div style="display:flex;gap:1rem;font-size:.75rem;color:var(--c-text-3);margin-top:.25rem;">
+                    <span style="display:flex;align-items:center;gap:.3rem;">
+                        <i data-lucide="layers" style="width:12px;height:12px;"></i>
+                        {{ course.modules.count() }} module{{ course.modules.count() > 1 ? 's' : '' }}
+                    </span>
+                    <span style="display:flex;align-items:center;gap:.3rem;">
+                        <i data-lucide="tag" style="width:12px;height:12px;"></i>
+                        {{ course.isFree ? 'Gratuit' : course.price ~ ' €' }}
+                    </span>
+                </div>
+
+                {# Actions #}
+                <div style="display:flex;gap:.5rem;margin-top:auto;padding-top:.75rem;border-top:1px solid var(--c-border);">
+                    <a href="{{ path('teacher_courses_show', {id: course.id}) }}"
+                       class="btn-primary-lms sm" style="flex:1;justify-content:center;">
+                        <i data-lucide="settings" style="width:13px;height:13px;"></i>
+                        Gérer
+                    </a>
+                    <a href="{{ path('teacher_courses_edit', {id: course.id}) }}"
+                       class="btn-secondary-lms sm">
+                        <i data-lucide="edit-2" style="width:13px;height:13px;"></i>
+                    </a>
+                    {% if course.status.value != 'published' %}
+                    <form method="post"
+                          action="{{ path('teacher_courses_publish', {id: course.id}) }}"
+                          style="margin:0;">
+                        <input type="hidden" name="_token"
+                               value="{{ csrf_token('publish_' ~ course.id) }}">
+                        <button class="btn-secondary-lms sm" type="submit" title="Publier">
+                            <i data-lucide="upload-cloud" style="width:13px;height:13px;color:var(--c-success);"></i>
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% endblock %}

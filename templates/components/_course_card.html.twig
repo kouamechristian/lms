@@ -1,0 +1,84 @@
+{#
+ # Course card component
+ # Usage: {{ include('components/_course_card.html.twig', {course: course}) }}
+ #}
+<a href="{{ path('course_show', {slug: course.slug}) }}" class="course-card">
+    <div class="course-card-thumb">
+        {% if course.thumbnailUrl %}
+            <img src="{{ course.thumbnailUrl }}" alt="{{ course.title }}" loading="lazy">
+        {% else %}
+            <div class="course-card-thumb-placeholder">📚</div>
+        {% endif %}
+
+        {# Badge overlay #}
+        <div class="course-card-badge">
+            {% if course.isFree %}
+                <span class="badge-lms badge-new">
+                    <i data-lucide="gift" style="width:10px;height:10px;"></i>
+                    Gratuit
+                </span>
+            {% elseif course.level is defined and course.level.value == 'beginner' %}
+                <span class="badge-lms badge-brand">Débutant</span>
+            {% endif %}
+        </div>
+
+        {# Play overlay #}
+        <div class="course-card-play">
+            <i data-lucide="play-circle"></i>
+        </div>
+    </div>
+
+    <div class="course-card-body">
+        {# Category #}
+        {% if course.category is defined and course.category %}
+            <div class="course-card-category">{{ course.category.name }}</div>
+        {% else %}
+            <div class="course-card-category">Formation</div>
+        {% endif %}
+
+        {# Title #}
+        <div class="course-card-title">{{ course.title }}</div>
+
+        {# Short desc if available #}
+        {% if course.shortDescription is defined and course.shortDescription %}
+            <div style="font-size:.8rem;color:var(--c-text-3);overflow:hidden;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;">
+                {{ course.shortDescription }}
+            </div>
+        {% endif %}
+
+        {# Instructor #}
+        <div class="course-card-instructor">
+            <i data-lucide="user" style="width:12px;height:12px;display:inline;vertical-align:middle;margin-right:.2rem;"></i>
+            {% if course.instructor is defined and course.instructor %}
+                {{ course.instructor.firstName }} {{ course.instructor.lastName }}
+            {% else %}
+                Formateur LearnHub
+            {% endif %}
+        </div>
+
+        {# Footer: price + stats #}
+        <div class="course-card-footer">
+            <div>
+                {% if course.isFree %}
+                    <div class="course-card-price"><span class="free">Gratuit</span></div>
+                {% else %}
+                    <div class="course-card-price">{{ course.price|number_format(2, ',', ' ') }} €</div>
+                {% endif %}
+            </div>
+            <div class="course-card-stats">
+                {% if course.totalLessonsCount is defined %}
+                    <span>
+                        <i data-lucide="play-circle"></i>
+                        {{ course.totalLessonsCount }} leçons
+                    </span>
+                {% endif %}
+                {% if course.level is defined %}
+                    <span>
+                        <i data-lucide="bar-chart-2"></i>
+                        {{ course.level.label() }}
+                    </span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</a>

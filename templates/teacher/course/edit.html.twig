@@ -1,0 +1,103 @@
+{% extends 'base.html.twig' %}
+{% block title %}Éditer : {{ course.title }}{% endblock %}
+
+{% block body %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1>Éditer le cours</h1>
+            <a href="{{ path('teacher_courses_show', {id: course.id}) }}" class="btn btn-outline-secondary">Annuler</a>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                {{ form_start(form, {attr: {enctype: 'multipart/form-data'}}) }}
+
+                <h5 class="mb-3 border-bottom pb-2">Informations générales</h5>
+
+                <div class="mb-3">
+                    {{ form_label(form.title) }}
+                    {{ form_widget(form.title) }}
+                    {{ form_errors(form.title) }}
+                </div>
+
+                <div class="mb-3">
+                    {{ form_label(form.shortDescription) }}
+                    {{ form_widget(form.shortDescription) }}
+                    {{ form_errors(form.shortDescription) }}
+                </div>
+
+                <div class="mb-3">
+                    {{ form_label(form.description) }}
+                    {{ form_widget(form.description) }}
+                    {{ form_errors(form.description) }}
+                </div>
+
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        {{ form_label(form.level) }}
+                        {{ form_widget(form.level) }}
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        {{ form_label(form.language) }}
+                        {{ form_widget(form.language) }}
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        {{ form_label(form.price) }}
+                        {{ form_widget(form.price) }}
+                        {{ form_errors(form.price) }}
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    {{ form_label(form.category) }}
+                    {{ form_widget(form.category) }}
+                </div>
+
+                <h5 class="mb-3 border-bottom pb-2 mt-4">Pédagogie</h5>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        {{ form_label(form.requirements) }}
+                        {{ form_widget(form.requirements) }}
+                        <div class="form-text">Un prérequis par ligne.</div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        {{ form_label(form.objectives) }}
+                        {{ form_widget(form.objectives) }}
+                        <div class="form-text">Un objectif par ligne.</div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    {{ form_label(form.tags) }}
+                    {{ form_widget(form.tags) }}
+                </div>
+
+                <h5 class="mb-3 border-bottom pb-2 mt-4">Miniature</h5>
+
+                {% if course.thumbnailUrl %}
+                    <div class="mb-3">
+                        <img src="{{ course.thumbnailUrl }}" alt="Miniature actuelle"
+                             class="img-thumbnail" style="max-height:150px;">
+                        <div class="form-text">Laissez vide pour conserver l'image actuelle.</div>
+                    </div>
+                {% endif %}
+
+                <div class="mb-3">
+                    {{ form_label(form.thumbnailFile) }}
+                    {{ form_widget(form.thumbnailFile) }}
+                    {{ form_errors(form.thumbnailFile) }}
+                </div>
+
+                <div class="d-flex gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary">Enregistrer</button>
+                    <a href="{{ path('teacher_courses_show', {id: course.id}) }}" class="btn btn-outline-secondary">Annuler</a>
+                </div>
+
+                {{ form_end(form) }}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
